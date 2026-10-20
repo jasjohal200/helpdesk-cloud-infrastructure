@@ -1,0 +1,2 @@
+bucket = "example-tfstate-bucket"
+prefix = "helpdeskcloud/dev-https"
