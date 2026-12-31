@@ -4,50 +4,50 @@ import unittest
 from dev_https_verify_foundation import render_report, verify_foundation
 
 
-PROJECT_ID = "example-gcp-project"
+PROJECT_ID = "your-gcp-project-id"
 PROJECT_NUMBER = "123456789012"
-HOSTNAME = "helpdeskcloud.dynv6.net"
-LEGACY_HOSTNAME = "helpdeskcloud.chickenkiller.com"
+HOSTNAME = "helpdesk.example.com"
+LEGACY_HOSTNAME = "helpdesk-old.example.com"
 ADDRESS_SELF_LINK = (
-    "https://www.googleapis.com/compute/v1/projects/example-gcp-project/"
+    "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/"
     "global/addresses/helpdesk-dev-https-ip"
 )
 LEGACY_DNS_AUTH_ID = (
-    "projects/example-gcp-project/locations/global/"
+    "projects/your-gcp-project-id/locations/global/"
     "dnsAuthorizations/helpdesk-dev-https-dns-auth"
 )
 LEGACY_CERTIFICATE_ID = (
-    "projects/example-gcp-project/locations/global/"
+    "projects/your-gcp-project-id/locations/global/"
     "certificates/helpdesk-dev-https-certificate"
 )
 LEGACY_CERTIFICATE_NUMBER_ID = (
     "projects/123456789012/locations/global/certificates/helpdesk-dev-https-certificate"
 )
 DNS_AUTH_ID = (
-    "projects/example-gcp-project/locations/global/"
+    "projects/your-gcp-project-id/locations/global/"
     "dnsAuthorizations/helpdesk-dev-https-dynv6-dns-auth"
 )
 CERTIFICATE_ID = (
-    "projects/example-gcp-project/locations/global/"
+    "projects/your-gcp-project-id/locations/global/"
     "certificates/helpdesk-dev-https-dynv6-certificate"
 )
 CERTIFICATE_NUMBER_ID = (
     "projects/123456789012/locations/global/certificates/helpdesk-dev-https-dynv6-certificate"
 )
 MAP_ID = (
-    "projects/example-gcp-project/locations/global/"
+    "projects/your-gcp-project-id/locations/global/"
     "certificateMaps/helpdesk-dev-https-map"
 )
 LEGACY_ENTRY_ID = f"{MAP_ID}/certificateMapEntries/helpdesk-dev-https-host"
 ENTRY_ID = f"{MAP_ID}/certificateMapEntries/helpdesk-dev-https-dynv6-host"
 RECORD = {
     "data": "new-dynv6-test-target.3.authorize.certificatemanager.goog.",
-    "name": "_acme-challenge.helpdeskcloud.dynv6.net.",
+    "name": "_acme-challenge.helpdesk.example.com.",
     "type": "CNAME",
 }
 LEGACY_RECORD = {
     "data": "b0726ea6-edc2-409e-a0ad-97136e1bb253.3.authorize.certificatemanager.goog.",
-    "name": "_acme-challenge.helpdeskcloud.chickenkiller.com.",
+    "name": "_acme-challenge.helpdesk-old.example.com.",
     "type": "CNAME",
 }
 
@@ -66,7 +66,7 @@ def live_documents():
         "project": {"projectId": PROJECT_ID, "projectNumber": PROJECT_NUMBER},
         "address": {
             "name": "helpdesk-dev-https-ip",
-            "address": "34.8.56.208",
+            "address": "203.0.113.10",
             "addressType": "EXTERNAL",
             "status": "RESERVED",
             "networkTier": "PREMIUM",
@@ -77,7 +77,7 @@ def live_documents():
             "profile": "MODERN",
             "minTlsVersion": "TLS_1_2",
             "selfLink": (
-                "https://www.googleapis.com/compute/v1/projects/example-gcp-project/"
+                "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/"
                 "global/sslPolicies/helpdesk-dev-https-tls"
             ),
         },
@@ -129,9 +129,9 @@ def live_documents():
             "serial": 6,
             "resources": [
                 state_resource("google_compute_global_address", "https",
-                               "projects/example-gcp-project/global/addresses/helpdesk-dev-https-ip"),
+                               "projects/your-gcp-project-id/global/addresses/helpdesk-dev-https-ip"),
                 state_resource("google_compute_ssl_policy", "https",
-                               "projects/example-gcp-project/global/sslPolicies/helpdesk-dev-https-tls"),
+                               "projects/your-gcp-project-id/global/sslPolicies/helpdesk-dev-https-tls"),
                 state_resource("google_certificate_manager_dns_authorization", "https", LEGACY_DNS_AUTH_ID),
                 state_resource("google_certificate_manager_certificate", "https", LEGACY_CERTIFICATE_ID),
                 state_resource("google_certificate_manager_certificate_map", "https", MAP_ID),
@@ -141,7 +141,7 @@ def live_documents():
                 state_resource("google_certificate_manager_certificate_map_entry", "dynv6", ENTRY_ID),
             ],
             "outputs": {
-                "https_static_ip_address": {"value": "34.8.56.208"},
+                "https_static_ip_address": {"value": "203.0.113.10"},
                 "https_static_ip_name": {"value": "helpdesk-dev-https-ip"},
                 "https_certificate_map_name": {"value": "helpdesk-dev-https-map"},
                 "https_ssl_policy_name": {"value": "helpdesk-dev-https-tls"},
@@ -163,11 +163,11 @@ class DevHttpsFoundationVerificationTests(unittest.TestCase):
         self.assertEqual(cert_state, "PROVISIONING")
         self.assertEqual(auth_state, "AUTHORIZING")
         self.assertEqual(record, RECORD)
-        self.assertEqual(address, "34.8.56.208")
+        self.assertEqual(address, "203.0.113.10")
         report = render_report(result, cert_state, auth_state, record, address)
         self.assertIn("Verification status: PASS", report)
-        self.assertIn("Domain: helpdeskcloud.dynv6.net", report)
-        self.assertIn("Full record name: _acme-challenge.helpdeskcloud.dynv6.net.", report)
+        self.assertIn("Domain: helpdesk.example.com", report)
+        self.assertIn("Full record name: _acme-challenge.helpdesk.example.com.", report)
         self.assertIn(RECORD["data"], report)
 
     def test_rejects_non_ipv4_or_changed_reserved_address(self):

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 
-PROJECT = "example-gcp-project"
+PROJECT = "your-gcp-project-id"
 PROJECT_NUMBER = "123456789012"
 GATEWAY_NAME = "helpdesk-dev-https"
 HTTPROUTE_NAME = "helpdesk-dev-https"

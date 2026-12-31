@@ -47,12 +47,12 @@ from dev_infra_guard import (APPLY12_COMPLETED, APPLY12_REMAINING, ATTRIBUTION_L
 
 
 SUPPORT_PUBLISHER_MULTILINE_CONDITION = '''\
-attribute.repository == "earlier-contributor/HelpDeskCloud-App" &&
-attribute.repository_id == "1423008128" &&
-attribute.repository_owner_id == "150286776" &&
+attribute.repository == "jasjohal200/helpdesk-ticketing-api" &&
+attribute.repository_id == "<GITHUB_REPO_ID>" &&
+attribute.repository_owner_id == "<GITHUB_OWNER_ID>" &&
 attribute.ref == "refs/heads/dev" &&
 attribute.environment == "dev-supporting-images-publish" &&
-attribute.workflow_ref == "earlier-contributor/HelpDeskCloud-App/.github/workflows/supporting-images-ci.yml@refs/heads/dev"'''
+attribute.workflow_ref == "jasjohal200/helpdesk-ticketing-api/.github/workflows/supporting-images-ci.yml@refs/heads/dev"'''
 
 
 def terraform_references(attribute_reference):
@@ -124,10 +124,10 @@ def fixture():
     }
     phase6 = {
         "google_artifact_registry_repository": {
-            "project": "example-gcp-project", "location": "us-east1", "repository_id": "helpdeskcloud-dev-images",
+            "project": "your-gcp-project-id", "location": "us-east1", "repository_id": "helpdeskcloud-dev-images",
             "format": "DOCKER", "docker_config": [{"immutable_tags": True}]},
         "google_sql_database_instance": {
-            "project": "example-gcp-project", "name": "helpdeskcloud-dev-postgres", "region": "us-east1",
+            "project": "your-gcp-project-id", "name": "helpdeskcloud-dev-postgres", "region": "us-east1",
             "database_version": "POSTGRES_17", "deletion_protection": True,
             "settings": [{"edition": "ENTERPRISE", "tier": "db-f1-micro", "availability_type": "ZONAL",
                           "disk_type": "PD_SSD", "disk_size": 10, "disk_autoresize": False,
@@ -136,10 +136,10 @@ def fixture():
                                                     "backup_retention_settings": [{"retained_backups": 7, "retention_unit": "COUNT"}]}],
                           "ip_configuration": [{"ipv4_enabled": False, "private_network": VPC_LINK,
                                                 "allocated_ip_range": "helpdeskcloud-dev-psa", "ssl_mode": "ENCRYPTED_ONLY"}]}]},
-        "google_sql_database": {"project": "example-gcp-project", "name": "helpdesk",
+        "google_sql_database": {"project": "your-gcp-project-id", "name": "helpdesk",
                                 "instance": "helpdeskcloud-dev-postgres"},
     }
-    project = "example-gcp-project"
+    project = "your-gcp-project-id"
     node = f"helpdesk-gke-node-dev@{project}.iam.gserviceaccount.com"
     app = f"helpdesk-app-dev@{project}.iam.gserviceaccount.com"
     migration = f"helpdesk-migrate-dev@{project}.iam.gserviceaccount.com"
@@ -473,7 +473,7 @@ def fixture():
                    if resource["address"] in (BASE | PHASE8 | PHASE9 | PHASE10)]
     return {
         "variables": {key: {"value": value} for key, value in {
-            "project_id": "example-gcp-project", "region": "us-east1", "environment": "dev"}.items()},
+            "project_id": "your-gcp-project-id", "region": "us-east1", "environment": "dev"}.items()},
         "prior_state": {"values": {"root_module": {"resources": prior_state}}},
         "planned_values": {"root_module": {"resources": planned}},
         "resource_changes": changes,
@@ -588,7 +588,7 @@ def migration_runner_iam_remediation_plan():
         "expression": MIGRATION_RUNNER_CLUSTER_VIEWER_CONDITION,
     }]
     legacy_dns = {
-        "project": "example-gcp-project",
+        "project": "your-gcp-project-id",
         "role": "roles/container.clusterViewer",
         "member": f"serviceAccount:{MIGRATION_RUNNER_EMAIL}",
         "condition": [{
@@ -793,7 +793,7 @@ def metadata_drift(after_fields=None, omit_after=False):
 
 
 def registry_drift():
-    before = {"project": "example-gcp-project", "location": "us-east1",
+    before = {"project": "your-gcp-project-id", "location": "us-east1",
               "repository_id": "helpdeskcloud-dev-images", "format": "DOCKER",
               "docker_config": [{"immutable_tags": True}], "labels": None,
               "update_time": "2026-10-19T12:00:00.123456789Z",
@@ -817,7 +817,7 @@ def registry_timestamp_drift(before_time, after_time):
 
 
 def sql_readback_drift():
-    before = {"project": "example-gcp-project", "name": "helpdeskcloud-dev-postgres",
+    before = {"project": "your-gcp-project-id", "name": "helpdeskcloud-dev-postgres",
               "region": "us-east1", "database_version": "POSTGRES_17",
               "deletion_protection": True,
               "settings": [{"version": 1, "edition": "ENTERPRISE", "tier": "db-f1-micro",
@@ -856,7 +856,7 @@ def secret_empty_map_drift(address):
         "google_secret_manager_secret.dev_app_connection[0]": "helpdesk-dev-db-connection",
         "google_secret_manager_secret.dev_admin_password[0]": "helpdesk-dev-db-admin-password",
     }
-    project = "example-gcp-project"
+    project = "your-gcp-project-id"
     secret_id = names[address]
     before = {
         "project": project, "secret_id": secret_id,
@@ -875,15 +875,15 @@ def secret_empty_map_drift(address):
 
 def gke_resource_labels_drift():
     before = {
-        "project": "example-gcp-project", "name": "helpdeskcloud-dev-gke",
+        "project": "your-gcp-project-id", "name": "helpdeskcloud-dev-gke",
         "location": "us-east1", "deletion_protection": True, "enable_autopilot": True,
-        "network": "https://www.googleapis.com/compute/v1/projects/example-gcp-project/global/networks/helpdeskcloud-dev-vpc",
-        "subnetwork": "https://www.googleapis.com/compute/v1/projects/example-gcp-project/regions/us-east1/subnetworks/helpdeskcloud-dev-subnet",
+        "network": "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/global/networks/helpdeskcloud-dev-vpc",
+        "subnetwork": "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/regions/us-east1/subnetworks/helpdeskcloud-dev-subnet",
         "networking_mode": "VPC_NATIVE",
         "resource_labels": None,
         "private_cluster_config": [{"enable_private_nodes": True, "enable_private_endpoint": True}],
         "control_plane_endpoints_config": [{"ip_endpoints_config": [{"enabled": False}]}],
-        "workload_identity_config": [{"workload_pool": "example-gcp-project.svc.id.goog"}],
+        "workload_identity_config": [{"workload_pool": "your-gcp-project-id.svc.id.goog"}],
     }
     after = copy.deepcopy(before)
     after["resource_labels"] = {"goog-terraform-provisioned": "true"}
@@ -897,7 +897,7 @@ def gke_autopilot_node_readback_drift():
     before = drift["change"]["before"]
     after = drift["change"]["after"]
     node_config = [{
-        "service_account": "helpdesk-gke-node-dev@example-gcp-project.iam.gserviceaccount.com",
+        "service_account": "helpdesk-gke-node-dev@your-gcp-project-id.iam.gserviceaccount.com",
         "oauth_scopes": [
             "https://www.googleapis.com/auth/cloud-platform",
             "https://www.googleapis.com/auth/userinfo.email",
@@ -923,7 +923,7 @@ def gke_autopilot_node_readback_drift():
 
 
 def project_iam_etag_drift(address, before_etag="etag-before", after_etag="etag-after"):
-    project = "example-gcp-project"
+    project = "your-gcp-project-id"
     identities = {
         "google_project_iam_member.dev_app_migration_runner_cluster_viewer[0]": (
             "roles/container.clusterViewer", "helpdesk-app-migr-runner-dev"),
@@ -945,7 +945,7 @@ def project_iam_etag_drift(address, before_etag="etag-before", after_etag="etag-
 
 
 def artifact_reader_etag_drift(before_etag="etag-before", after_etag="etag-after"):
-    project = "example-gcp-project"
+    project = "your-gcp-project-id"
     base = {
         "project": project, "location": "us-east1", "repository": "helpdeskcloud-dev-images",
         "role": "roles/artifactregistry.reader",
@@ -1007,10 +1007,10 @@ def live_secret_iam_policies(plan):
 
 def evidence():
     vpc = VPC_LINK
-    subnet_link = "https://www.googleapis.com/compute/v1/projects/example-gcp-project/regions/us-east1/subnetworks/helpdeskcloud-dev-subnet"
+    subnet_link = "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/regions/us-east1/subnetworks/helpdeskcloud-dev-subnet"
     sql = {
         "name": "helpdeskcloud-dev-postgres", "region": "us-east1", "databaseVersion": "POSTGRES_17",
-        "state": "RUNNABLE", "connectionName": "example-gcp-project:us-east1:helpdeskcloud-dev-postgres",
+        "state": "RUNNABLE", "connectionName": "your-gcp-project-id:us-east1:helpdeskcloud-dev-postgres",
         "ipAddresses": [{"type": "PRIVATE", "ipAddress": "10.30.0.3"}],
         "settings": {"edition": "ENTERPRISE", "tier": "db-f1-micro", "availabilityType": "ZONAL",
                      "dataDiskType": "PD_SSD", "dataDiskSizeGb": "10", "storageAutoResize": False,
@@ -1021,30 +1021,30 @@ def evidence():
                                          "allocatedIpRange": "helpdeskcloud-dev-psa", "sslMode": "ENCRYPTED_ONLY"}},
     }
     outputs = {key: {"value": value} for key, value in {
-        "environment": "dev", "project_id": "example-gcp-project", "region": "us-east1",
+        "environment": "dev", "project_id": "your-gcp-project-id", "region": "us-east1",
         "vpc_name": "helpdeskcloud-dev-vpc", "vpc_self_link": vpc,
         "subnet_name": "helpdeskcloud-dev-subnet", "subnet_self_link": subnet_link,
         "subnet_cidr": "10.20.0.0/20", "pods_range_name": "helpdeskcloud-dev-pods",
         "pods_cidr": "10.24.0.0/16", "services_range_name": "helpdeskcloud-dev-services",
         "services_cidr": "10.25.0.0/20", "private_services_range_name": "helpdeskcloud-dev-psa",
-        "private_services_connection_id": "projects%2Fexample-gcp-project%2Fglobal%2Fnetworks%2Fhelpdeskcloud-dev-vpc:servicenetworking.googleapis.com",
+        "private_services_connection_id": "projects%2Fyour-gcp-project-id%2Fglobal%2Fnetworks%2Fhelpdeskcloud-dev-vpc:servicenetworking.googleapis.com",
         "artifact_registry_repository_id": "helpdeskcloud-dev-images", "artifact_registry_location": "us-east1",
         "artifact_registry_resource_name": "helpdeskcloud-dev-images",
-        "docker_image_repository": "us-east1-docker.pkg.dev/example-gcp-project/helpdeskcloud-dev-images/helpdeskcloud",
+        "docker_image_repository": "us-east1-docker.pkg.dev/your-gcp-project-id/helpdeskcloud-dev-images/helpdeskcloud",
         "cloud_sql_instance_name": "helpdeskcloud-dev-postgres", "cloud_sql_region": "us-east1",
         "cloud_sql_database_version": "POSTGRES_17", "cloud_sql_database_name": "helpdesk",
         "cloud_sql_private_ip": "10.30.0.3", "cloud_sql_connection_name": sql["connectionName"],
         "cloud_sql_vpc_self_link": vpc, "cloud_sql_private_services_range_name": "helpdeskcloud-dev-psa",
         "gke_cluster_name": "helpdeskcloud-dev-gke", "gke_cluster_location": "us-east1",
-        "gke_mode": "AUTOPILOT", "gke_workload_pool": "example-gcp-project.svc.id.goog",
-        "gke_node_service_account": "helpdesk-gke-node-dev@example-gcp-project.iam.gserviceaccount.com",
-        "app_service_account": "helpdesk-app-dev@example-gcp-project.iam.gserviceaccount.com",
-        "migration_service_account": "helpdesk-migrate-dev@example-gcp-project.iam.gserviceaccount.com",
+        "gke_mode": "AUTOPILOT", "gke_workload_pool": "your-gcp-project-id.svc.id.goog",
+        "gke_node_service_account": "helpdesk-gke-node-dev@your-gcp-project-id.iam.gserviceaccount.com",
+        "app_service_account": "helpdesk-app-dev@your-gcp-project-id.iam.gserviceaccount.com",
+        "migration_service_account": "helpdesk-migrate-dev@your-gcp-project-id.iam.gserviceaccount.com",
         "migration_runner_service_account": MIGRATION_RUNNER_EMAIL,
-        "app_connection_secret": "projects/example-gcp-project/secrets/helpdesk-dev-db-connection",
-        "migration_admin_secret": "projects/example-gcp-project/secrets/helpdesk-dev-db-admin-password",
+        "app_connection_secret": "projects/your-gcp-project-id/secrets/helpdesk-dev-db-connection",
+        "migration_admin_secret": "projects/your-gcp-project-id/secrets/helpdesk-dev-db-admin-password",
     }.items()}
-    project = "example-gcp-project"
+    project = "your-gcp-project-id"
     node_email = f"helpdesk-gke-node-dev@{project}.iam.gserviceaccount.com"
     app_email = f"helpdesk-app-dev@{project}.iam.gserviceaccount.com"
     migration_email = f"helpdesk-migrate-dev@{project}.iam.gserviceaccount.com"
@@ -1087,7 +1087,7 @@ def evidence():
          "routingConfig": {"routingMode": "REGIONAL"},
          "peerings": [{"name": "servicenetworking-googleapis-com", "state": "ACTIVE"}]},
         {"name": "helpdeskcloud-dev-subnet", "selfLink": subnet_link, "network": vpc,
-         "region": "projects/example-gcp-project/regions/us-east1", "ipCidrRange": "10.20.0.0/20",
+         "region": "projects/your-gcp-project-id/regions/us-east1", "ipCidrRange": "10.20.0.0/20",
          "privateIpGoogleAccess": True, "secondaryIpRanges": [
              {"rangeName": "helpdeskcloud-dev-pods", "ipCidrRange": "10.24.0.0/16"},
              {"rangeName": "helpdeskcloud-dev-services", "ipCidrRange": "10.25.0.0/20"}]},
@@ -1096,7 +1096,7 @@ def evidence():
         [{"network": "projects/123456789012/global/networks/helpdeskcloud-dev-vpc",
           "reservedPeeringRanges": ["helpdeskcloud-dev-psa"], "service": "services/servicenetworking.googleapis.com",
           "peering": "servicenetworking-googleapis-com"}],
-        {"name": "projects/example-gcp-project/locations/us-east1/repositories/helpdeskcloud-dev-images",
+        {"name": "projects/your-gcp-project-id/locations/us-east1/repositories/helpdeskcloud-dev-images",
          "format": "DOCKER", "dockerConfig": {"immutableTags": True}},
         {"bindings": [{"role": "roles/artifactregistry.reader", "members": [node_member]},
                        {"role": "roles/artifactregistry.writer",
@@ -1203,7 +1203,7 @@ class GuardTests(unittest.TestCase):
             ("role", "roles/secretmanager.admin", "Secret Accessor"),
             ("secret_id", "projects/other-project/secrets/helpdesk-dev-db-admin-password",
              "migration Google service-account Secret Manager target"),
-            ("secret_id", "projects/example-gcp-project/secrets/other-secret",
+            ("secret_id", "projects/your-gcp-project-id/secrets/other-secret",
              "migration Google service-account Secret Manager target"),
         )
         for field, value, message in mutations:
@@ -1251,7 +1251,7 @@ class GuardTests(unittest.TestCase):
         plan = apply12_recovery_plan()
         address = "google_artifact_registry_repository_iam_member.dev_gke_image_pull[0]"
         repository_path = (
-            "projects/example-gcp-project/locations/us-east1/"
+            "projects/your-gcp-project-id/locations/us-east1/"
             "repositories/helpdeskcloud-dev-images"
         )
         resource(plan, address)["values"]["repository"] = repository_path
@@ -1267,8 +1267,8 @@ class GuardTests(unittest.TestCase):
         address = "google_artifact_registry_repository_iam_member.dev_gke_image_pull[0]"
         mutations = (
             ("repository", "projects/another-project/locations/us-east1/repositories/helpdeskcloud-dev-images"),
-            ("repository", "projects/example-gcp-project/locations/us-central1/repositories/helpdeskcloud-dev-images"),
-            ("repository", "projects/example-gcp-project/locations/us-east1/repositories/another-repository"),
+            ("repository", "projects/your-gcp-project-id/locations/us-central1/repositories/helpdeskcloud-dev-images"),
+            ("repository", "projects/your-gcp-project-id/locations/us-east1/repositories/another-repository"),
             ("role", "roles/artifactregistry.admin"),
             ("member", "allUsers"),
             ("project", "another-project"),
@@ -1803,7 +1803,7 @@ class GuardTests(unittest.TestCase):
              lambda value: value.update(workload_identity_pool_provider_id="another-provider")),
             ("google_iam_workload_identity_pool_provider.dev_app_migration[0]",
              lambda value: value.update(attribute_condition=value["attribute_condition"].replace(
-                 "1423008128", "1423008129"))),
+                 "<GITHUB_REPO_ID>", "1423008129"))),
             ("google_iam_workload_identity_pool_provider.dev_app_migration[0]",
              lambda value: value.update(attribute_condition=value["attribute_condition"].replace(
                  "refs/heads/dev", "refs/heads/main"))),
@@ -1858,7 +1858,7 @@ class GuardTests(unittest.TestCase):
         mutations = (
             ("google_iam_workload_identity_pool_provider.dev_app_publish[0]",
              lambda value: value.update(attribute_condition=value["attribute_condition"].replace(
-                 "1423008128", "1423008129"))),
+                 "<GITHUB_REPO_ID>", "1423008129"))),
             ("google_iam_workload_identity_pool_provider.dev_app_deploy[0]",
              lambda value: value.update(attribute_condition=value["attribute_condition"].replace(
                  "dev-app-deploy", "unprotected"))),
@@ -1966,7 +1966,7 @@ class GuardTests(unittest.TestCase):
         mutations = (
             ("google_iam_workload_identity_pool_provider.dev_app_support_images[0]",
              lambda values: values.update(attribute_condition=values["attribute_condition"].replace(
-                 "1423008128", "other-repository")), "trust condition"),
+                 "<GITHUB_REPO_ID>", "other-repository")), "trust condition"),
             ("google_service_account_iam_member.dev_app_support_images_wif[0]",
              lambda values: values.update(member="principalSet://iam.googleapis.com/projects/123456789012/"
                  "locations/global/workloadIdentityPools/helpdesk-github/*"), "verified subject"),
@@ -1984,10 +1984,10 @@ class GuardTests(unittest.TestCase):
              "existing Dev repository"),
             ("google_artifact_registry_repository_iam_member.dev_app_support_images_writer[0]",
              lambda values: values.update(repository=(
-                 "projects/example-gcp-project/locations/us-west1/repositories/helpdeskcloud-dev-images")),
+                 "projects/your-gcp-project-id/locations/us-west1/repositories/helpdeskcloud-dev-images")),
              "existing Dev repository"),
             ("google_artifact_registry_repository_iam_member.dev_app_support_images_writer[0]",
-             lambda values: values.update(member="serviceAccount:unexpected@example-gcp-project.iam.gserviceaccount.com"),
+             lambda values: values.update(member="serviceAccount:unexpected@your-gcp-project-id.iam.gserviceaccount.com"),
              "supporting-image repository writer"),
         )
         for address, mutate, message in mutations:
@@ -2022,7 +2022,7 @@ class GuardTests(unittest.TestCase):
             change["change"]["actions"] = ["no-op"]
         drift = plan["resource_drift"][0]["change"]
         expected_id = (
-            "projects/example-gcp-project/locations/global/"
+            "projects/your-gcp-project-id/locations/global/"
             "workloadIdentityPools/helpdesk-github/providers/github-app-support-images-dev"
         )
         for snapshot in (drift["before"], drift["after"]):
@@ -2040,13 +2040,13 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(normalize_cel(SUPPORT_PUBLISHER_MULTILINE_CONDITION),
                          normalize_cel(SUPPORT_PUBLISHER_CONDITION))
         unsafe_conditions = (
-            SUPPORT_PUBLISHER_MULTILINE_CONDITION.replace('"1423008128"', '"1423008129"'),
-            SUPPORT_PUBLISHER_MULTILINE_CONDITION.replace('"150286776"', '"150286777"'),
+            SUPPORT_PUBLISHER_MULTILINE_CONDITION.replace('"<GITHUB_REPO_ID>"', '"1423008129"'),
+            SUPPORT_PUBLISHER_MULTILINE_CONDITION.replace('"<GITHUB_OWNER_ID>"', '"150286777"'),
             SUPPORT_PUBLISHER_MULTILINE_CONDITION.replace('"refs/heads/dev"', '"refs/heads/main"'),
             SUPPORT_PUBLISHER_MULTILINE_CONDITION.replace(
                 '"dev-supporting-images-publish"', '"other-environment"'),
             SUPPORT_PUBLISHER_MULTILINE_CONDITION.replace(
-                '"earlier-contributor/HelpDeskCloud-App"', '"earlier-contributor /HelpDeskCloud-App"'),
+                '"jasjohal200/helpdesk-ticketing-api"', '"jasjohal200 /HelpDeskCloud-App"'),
         )
         for condition in unsafe_conditions:
             with self.subTest(condition=condition.splitlines()[0]):
@@ -2668,9 +2668,9 @@ class GuardTests(unittest.TestCase):
     def test_gke_drift_rejects_unexpected_relative_network_paths(self):
         for field, unexpected in (
             ("network", "projects/another-project/global/networks/helpdeskcloud-dev-vpc"),
-            ("network", "projects/example-gcp-project/global/networks/another-vpc"),
-            ("subnetwork", "projects/example-gcp-project/regions/us-west1/subnetworks/helpdeskcloud-dev-subnet"),
-            ("subnetwork", "projects/example-gcp-project/regions/us-east1/subnetworks/another-subnet"),
+            ("network", "projects/your-gcp-project-id/global/networks/another-vpc"),
+            ("subnetwork", "projects/your-gcp-project-id/regions/us-west1/subnetworks/helpdeskcloud-dev-subnet"),
+            ("subnetwork", "projects/your-gcp-project-id/regions/us-east1/subnetworks/another-subnet"),
         ):
             drift = gke_resource_labels_drift()
             drift["change"]["after"][field] = unexpected
@@ -2978,7 +2978,7 @@ class GuardTests(unittest.TestCase):
 
         for network_ref in (
             "projects/wrong-project/global/networks/helpdeskcloud-dev-vpc",
-            "projects/example-gcp-project/global/networks/wrong-vpc",
+            "projects/your-gcp-project-id/global/networks/wrong-vpc",
         ):
             plan = fixture()
             next(r["values"] for r in plan["planned_values"]["root_module"]["resources"]
@@ -3116,7 +3116,7 @@ class GuardTests(unittest.TestCase):
             (18, lambda v: v["bindings"][0].update(members=["allUsers"]), "Public"),
             (18, lambda v: v["bindings"].append({"role": "roles/secretmanager.admin", "members": ["user:other@example.com"]}), "Unexpected direct secret IAM"),
             (6, lambda v: v["bindings"].append({"role": "roles/editor", "members": [
-                "serviceAccount:helpdesk-app-dev@example-gcp-project.iam.gserviceaccount.com"]}),
+                "serviceAccount:helpdesk-app-dev@your-gcp-project-id.iam.gserviceaccount.com"]}),
              "unapproved administrative role"),
             (14, lambda v: v["replication"].update(automatic=None), "replication"),
             (20, lambda v: v["values"]["root_module"]["resources"][0]["values"].update(deletion_protection=False),
@@ -3250,10 +3250,10 @@ class GuardTests(unittest.TestCase):
 
             # Apply output is the short repository ID; the GCP API name is a full path.
             self.assertEqual(values[4]["name"],
-                             "projects/example-gcp-project/locations/us-east1/repositories/helpdeskcloud-dev-images")
+                             "projects/your-gcp-project-id/locations/us-east1/repositories/helpdeskcloud-dev-images")
             self.assertEqual(values[9]["artifact_registry_resource_name"]["value"], "helpdeskcloud-dev-images")
             self.assertEqual(values[9]["docker_image_repository"]["value"],
-                             "us-east1-docker.pkg.dev/example-gcp-project/helpdeskcloud-dev-images/helpdeskcloud")
+                             "us-east1-docker.pkg.dev/your-gcp-project-id/helpdeskcloud-dev-images/helpdeskcloud")
             verify_deployment(filenames)
 
             values[9]["artifact_registry_resource_name"]["value"] = values[4]["name"]
@@ -3262,13 +3262,13 @@ class GuardTests(unittest.TestCase):
                 verify_deployment(filenames)
 
             values[9]["artifact_registry_resource_name"]["value"] = "helpdeskcloud-dev-images"
-            values[4]["name"] = "projects/example-gcp-project/locations/us-east1/repositories/unexpected"
+            values[4]["name"] = "projects/your-gcp-project-id/locations/us-east1/repositories/unexpected"
             paths[4].write_text(json.dumps(values[4]), encoding="utf-8")
             paths[9].write_text(json.dumps(values[9]), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Artifact Registry identity"):
                 verify_deployment(filenames)
 
-            values[4]["name"] = "projects/example-gcp-project/locations/us-east1/repositories/helpdeskcloud-dev-images"
+            values[4]["name"] = "projects/your-gcp-project-id/locations/us-east1/repositories/helpdeskcloud-dev-images"
             values[9]["docker_image_repository"]["value"] = "us-east1-docker.pkg.dev/wrong-project/helpdeskcloud-dev-images/helpdeskcloud"
             paths[4].write_text(json.dumps(values[4]), encoding="utf-8")
             paths[9].write_text(json.dumps(values[9]), encoding="utf-8")
@@ -3318,9 +3318,9 @@ class GuardTests(unittest.TestCase):
 
             for network_ref in (
                 "projects/wrong-project/global/networks/helpdeskcloud-dev-vpc",
-                "projects/example-gcp-project/global/networks/wrong-vpc",
+                "projects/your-gcp-project-id/global/networks/wrong-vpc",
                 "https://www.googleapis.com/compute/v1/projects/wrong-project/global/networks/helpdeskcloud-dev-vpc",
-                "https://www.googleapis.com/compute/v1/projects/example-gcp-project/global/networks/wrong-vpc",
+                "https://www.googleapis.com/compute/v1/projects/your-gcp-project-id/global/networks/wrong-vpc",
             ):
                 with self.subTest(rejected=network_ref):
                     values[7]["settings"]["ipConfiguration"]["privateNetwork"] = network_ref
@@ -3338,7 +3338,7 @@ class GuardTests(unittest.TestCase):
             state.write_text("\n".join(PLANNED_EXPECTED), encoding="utf-8")
             filenames = [str(path) for path in paths] + [str(state)]
 
-            values[0]["selfLink"] = VPC_LINK.replace("projects/example-gcp-project/", "projects/wrong-project/")
+            values[0]["selfLink"] = VPC_LINK.replace("projects/your-gcp-project-id/", "projects/wrong-project/")
             paths[0].write_text(json.dumps(values[0]), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "VPC self-link"):
                 verify_deployment(filenames)

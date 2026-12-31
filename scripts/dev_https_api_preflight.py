@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 
-PROJECT = "example-gcp-project"
+PROJECT = "your-gcp-project-id"
 SERVICES = (
     "certificatemanager.googleapis.com",
     "iap.googleapis.com",

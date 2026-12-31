@@ -19,7 +19,7 @@ if [[ ! "$IAP_ALLOWED_EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$ 
 fi
 
 gcloud container clusters get-credentials helpdeskcloud-dev-gke \
-  --region us-east1 --project example-gcp-project --dns-endpoint
+  --region us-east1 --project your-gcp-project-id --dns-endpoint
 
 gateway_file="$RUNNER_TEMP/helpdesk-https-gateway.json"
 if ! kubectl get gateway helpdesk-dev-https -n helpdesk-dev -o json > "$gateway_file" 2> "$RUNNER_TEMP/helpdesk-gateway-error.txt"; then
@@ -67,7 +67,7 @@ fi
 
 backend_file="$RUNNER_TEMP/helpdesk-https-backend.json"
 gcloud compute backend-services describe "$backend_name" --global \
-  --project example-gcp-project --format=json > "$backend_file"
+  --project your-gcp-project-id --format=json > "$backend_file"
 python ../scripts/dev_https_backend.py validate "$gateway_file" "$route_file" "$service_file" "$backend_file"
 echo "ready=true" >> "$GITHUB_OUTPUT"
 echo "backend_service_name=$backend_name" >> "$GITHUB_OUTPUT"

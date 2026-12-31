@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 
-PROJECT = "example-gcp-project"
+PROJECT = "your-gcp-project-id"
 PROJECT_NUMBER = "123456789012"
 VPC = "helpdeskcloud-dev-vpc"
 SUBNET = "helpdeskcloud-dev-subnet"
@@ -90,20 +90,20 @@ SUPPORT_PUBLISHER_DISPLAY_NAME = "helpdesk-app-support-image-publisher-dev"
 SUPPORT_PUBLISHER_EMAIL = f"{SUPPORT_PUBLISHER_ACCOUNT_ID}@{PROJECT}.iam.gserviceaccount.com"
 SUPPORT_PUBLISHER_PROVIDER_ID = "github-app-support-images-dev"
 SUPPORT_PUBLISHER_SUBJECT = (
-    "repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128:"
+    "repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>:"
     "environment:dev-supporting-images-publish"
 )
 SUPPORT_PUBLISHER_WORKFLOW_REF = (
-    "earlier-contributor/HelpDeskCloud-App/.github/workflows/"
+    "jasjohal200/helpdesk-ticketing-api/.github/workflows/"
     "supporting-images-ci.yml@refs/heads/dev"
 )
 SUPPORT_PUBLISHER_CONDITION = (
-    'attribute.repository == "earlier-contributor/HelpDeskCloud-App" && '
-    'attribute.repository_id == "1423008128" && '
-    'attribute.repository_owner_id == "150286776" && '
+    'attribute.repository == "jasjohal200/helpdesk-ticketing-api" && '
+    'attribute.repository_id == "<GITHUB_REPO_ID>" && '
+    'attribute.repository_owner_id == "<GITHUB_OWNER_ID>" && '
     'attribute.ref == "refs/heads/dev" && '
     'attribute.environment == "dev-supporting-images-publish" && '
-    'attribute.workflow_ref == "earlier-contributor/HelpDeskCloud-App/.github/workflows/'
+    'attribute.workflow_ref == "jasjohal200/helpdesk-ticketing-api/.github/workflows/'
     'supporting-images-ci.yml@refs/heads/dev"'
 )
 SUPPORT_PUBLISHER_MAPPING = {
@@ -125,16 +125,16 @@ APP_PUBLISHER_DISPLAY_NAME = "HelpDesk Dev application image publisher"
 APP_PUBLISHER_EMAIL = f"{APP_PUBLISHER_ACCOUNT_ID}@{PROJECT}.iam.gserviceaccount.com"
 APP_PUBLISHER_PROVIDER_ID = "github-app-publish-dev"
 APP_PUBLISHER_SUBJECT = (
-    "repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128:"
+    "repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>:"
     "environment:dev-app-publish"
 )
 APP_PUBLISHER_CONDITION = (
-    'attribute.repository == "earlier-contributor/HelpDeskCloud-App" && '
-    'attribute.repository_id == "1423008128" && '
-    'attribute.repository_owner_id == "150286776" && '
+    'attribute.repository == "jasjohal200/helpdesk-ticketing-api" && '
+    'attribute.repository_id == "<GITHUB_REPO_ID>" && '
+    'attribute.repository_owner_id == "<GITHUB_OWNER_ID>" && '
     'attribute.ref == "refs/heads/dev" && '
     'attribute.environment == "dev-app-publish" && '
-    'attribute.workflow_ref == "earlier-contributor/HelpDeskCloud-App/.github/workflows/'
+    'attribute.workflow_ref == "jasjohal200/helpdesk-ticketing-api/.github/workflows/'
     'app-dev-delivery.yml@refs/heads/dev"'
 )
 APP_PUBLISHER_MEMBER = (
@@ -146,16 +146,16 @@ APP_DEPLOYER_DISPLAY_NAME = "HelpDesk Dev application deployer"
 APP_DEPLOYER_EMAIL = f"{APP_DEPLOYER_ACCOUNT_ID}@{PROJECT}.iam.gserviceaccount.com"
 APP_DEPLOYER_PROVIDER_ID = "github-app-deploy-dev"
 APP_DEPLOYER_SUBJECT = (
-    "repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128:"
+    "repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>:"
     "environment:dev-app-deploy"
 )
 APP_DEPLOYER_CONDITION = (
-    'attribute.repository == "earlier-contributor/HelpDeskCloud-App" && '
-    'attribute.repository_id == "1423008128" && '
-    'attribute.repository_owner_id == "150286776" && '
+    'attribute.repository == "jasjohal200/helpdesk-ticketing-api" && '
+    'attribute.repository_id == "<GITHUB_REPO_ID>" && '
+    'attribute.repository_owner_id == "<GITHUB_OWNER_ID>" && '
     'attribute.ref == "refs/heads/dev" && '
     'attribute.environment == "dev-app-deploy" && '
-    'attribute.workflow_ref == "earlier-contributor/HelpDeskCloud-App/.github/workflows/'
+    'attribute.workflow_ref == "jasjohal200/helpdesk-ticketing-api/.github/workflows/'
     'app-dev-delivery.yml@refs/heads/dev"'
 )
 APP_DEPLOYER_MEMBER = (
@@ -182,20 +182,20 @@ MIGRATION_RUNNER_PROVIDER_RESOURCE_ID = (
     f"helpdesk-github/providers/{MIGRATION_RUNNER_PROVIDER_ID}"
 )
 MIGRATION_RUNNER_SUBJECT = (
-    "repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128:"
+    "repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>:"
     "environment:dev-db-migration"
 )
 MIGRATION_RUNNER_WORKFLOW_REF = (
-    "earlier-contributor/HelpDeskCloud-App/.github/workflows/"
+    "jasjohal200/helpdesk-ticketing-api/.github/workflows/"
     "dev-db-migration.yml@refs/heads/dev"
 )
 MIGRATION_RUNNER_CONDITION = (
-    'attribute.repository == "earlier-contributor/HelpDeskCloud-App" && '
-    'attribute.repository_id == "1423008128" && '
-    'attribute.repository_owner_id == "150286776" && '
+    'attribute.repository == "jasjohal200/helpdesk-ticketing-api" && '
+    'attribute.repository_id == "<GITHUB_REPO_ID>" && '
+    'attribute.repository_owner_id == "<GITHUB_OWNER_ID>" && '
     'attribute.ref == "refs/heads/dev" && '
     'attribute.environment == "dev-db-migration" && '
-    'attribute.workflow_ref == "earlier-contributor/HelpDeskCloud-App/.github/workflows/'
+    'attribute.workflow_ref == "jasjohal200/helpdesk-ticketing-api/.github/workflows/'
     'dev-db-migration.yml@refs/heads/dev"'
 )
 MIGRATION_RUNNER_MEMBER = (

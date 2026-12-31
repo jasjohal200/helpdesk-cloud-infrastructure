@@ -177,14 +177,14 @@ class DevHttpsWorkflowTests(unittest.TestCase):
         self.assertIn('prefix = "helpdeskcloud/dev-https-access"', access)
         self.assertNotEqual(foundation, access)
         self.assertEqual(
-            "helpdeskcloud.dynv6.net",
+            "helpdesk.example.com",
             CONFIG.load_hostname(ROOT / "terraform/https-foundation/environments/dev.tfvars"),
         )
 
     def test_dynv6_migration_preserves_legacy_hostname_and_outputs_new_record_separately(self):
         config = (ROOT / "terraform/https-foundation/https.tf").read_text()
         outputs = (ROOT / "terraform/https-foundation/outputs.tf").read_text()
-        self.assertIn('legacy_hostname = "helpdeskcloud.chickenkiller.com"', config)
+        self.assertIn('legacy_hostname = "helpdesk-old.example.com"', config)
         self.assertIn('resource "google_certificate_manager_dns_authorization" "dynv6"', config)
         self.assertIn('resource "google_certificate_manager_certificate" "dynv6"', config)
         self.assertIn('resource "google_certificate_manager_certificate_map_entry" "dynv6"', config)

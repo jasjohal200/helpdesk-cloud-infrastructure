@@ -10,9 +10,9 @@ from pathlib import Path
 
 
 PROJECT_NUMBER_PATTERN = re.compile(r"^[0-9]+$")
-EXPECTED_ADDRESS = "34.8.56.208"
-LEGACY_HOSTNAME = "helpdeskcloud.chickenkiller.com"
-DYNV6_HOSTNAME = "helpdeskcloud.dynv6.net"
+EXPECTED_ADDRESS = "203.0.113.10"
+LEGACY_HOSTNAME = "helpdesk-old.example.com"
+DYNV6_HOSTNAME = "helpdesk.example.com"
 
 
 class Verification:
@@ -270,7 +270,7 @@ def render_report(result, certificate_state, attempt_state, record, address):
                 f"Reserved IP: {address or 'unavailable'}",
                 f"Certificate status: {certificate_state}",
                 f"DNS authorization attempt: {attempt_state}",
-                "Domain: helpdeskcloud.dynv6.net",
+                "Domain: helpdesk.example.com",
                 "Record type: CNAME",
                 f"Full record name: {record.get('name', 'unavailable')}",
                 f"Data/Target: {record.get('data', 'unavailable')}",

@@ -49,7 +49,7 @@ def selection(**changes):
         "ref": "refs/heads/dev",
         "project_id": PROJECT_ID,
         "root": "https-access",
-        "confirmation": "DESTROY dev example-gcp-project https-access",
+        "confirmation": "DESTROY dev your-gcp-project-id https-access",
         "opt_in": "true",
         "reviewed_fingerprint": FINGERPRINT,
     }
@@ -93,9 +93,9 @@ class DestroyGuardTests(unittest.TestCase):
         self.assertEqual(target[2], BACKENDS["core"][2])
 
     def test_typed_confirmation_must_name_environment_project_and_root(self):
-        for value in ("", "DESTROY prod example-gcp-project https-access",
+        for value in ("", "DESTROY prod your-gcp-project-id https-access",
                       "DESTROY dev another-project https-access",
-                      "DESTROY dev example-gcp-project core"):
+                      "DESTROY dev your-gcp-project-id core"):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 validate_selection(**selection(confirmation=value))
 

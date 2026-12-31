@@ -3,14 +3,14 @@ set -euo pipefail
 
 # This helper is scoped to the existing Dev Apply Environment. It checks that
 # its reviewer gate and dev-only branch rule exist before the job receives OIDC.
-test "${REPOSITORY:-}" = "earlier-contributor/HelpDeskCloud-Infra"
+test "${REPOSITORY:-}" = "jasjohal200/helpdesk-cloud-infrastructure"
 test "${REF:-}" = "refs/heads/dev"
 test "${EXPECTED_ENVIRONMENT:-}" = "dev-network-apply"
 command -v jq >/dev/null
 
 environment_file="${RUNNER_TEMP:?}/dev-environment.json"
 branches_file="${RUNNER_TEMP:?}/dev-branches.json"
-url="https://api.github.com/repos/earlier-contributor/HelpDeskCloud-Infra/environments/$EXPECTED_ENVIRONMENT"
+url="https://api.github.com/repos/jasjohal200/helpdesk-cloud-infrastructure/environments/$EXPECTED_ENVIRONMENT"
 
 curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' \
   -H "Authorization: Bearer ${GH_TOKEN:?}" "$url" > "$environment_file" || {

@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 
-PROJECT_ID = "example-gcp-project"
-STATE_BUCKET = "example-tfstate-bucket"
+PROJECT_ID = "your-gcp-project-id"
+STATE_BUCKET = "your-tf-state-bucket"
 ROOTS = {
     "core": ("terraform/environments/dev.gcs.tfbackend", "helpdeskcloud/dev"),
     "https-foundation": (

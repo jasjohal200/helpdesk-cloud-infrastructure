@@ -20,10 +20,10 @@ TARGET_PROXY = (
 
 
 def foundation_plan(action=("create",)):
-    dns_id = "projects/example-gcp-project/locations/global/dnsAuthorizations/helpdesk-dev-https-dns-auth"
-    cert_id = "projects/example-gcp-project/locations/global/certificates/helpdesk-dev-https-certificate"
-    dynv6_dns_id = "projects/example-gcp-project/locations/global/dnsAuthorizations/helpdesk-dev-https-dynv6-dns-auth"
-    dynv6_cert_id = "projects/example-gcp-project/locations/global/certificates/helpdesk-dev-https-dynv6-certificate"
+    dns_id = "projects/your-gcp-project-id/locations/global/dnsAuthorizations/helpdesk-dev-https-dns-auth"
+    cert_id = "projects/your-gcp-project-id/locations/global/certificates/helpdesk-dev-https-certificate"
+    dynv6_dns_id = "projects/your-gcp-project-id/locations/global/dnsAuthorizations/helpdesk-dev-https-dynv6-dns-auth"
+    dynv6_cert_id = "projects/your-gcp-project-id/locations/global/certificates/helpdesk-dev-https-dynv6-certificate"
     items = {
         "google_compute_global_address.https": ("google_compute_global_address", {
             "project": guard.PROJECT, "name": "helpdesk-dev-https-ip", "address_type": "EXTERNAL", "ip_version": "IPV4"}),
@@ -263,9 +263,9 @@ class DevHttpsGuardTests(unittest.TestCase):
     def test_provider_omitted_global_address_defaults_are_checked_live_after_apply(self):
         plan = foundation_plan()
         address = plan["resource_changes"][0]["change"]["after"]
-        address.update(address_type="", ip_version="", address="34.8.56.208")
+        address.update(address_type="", ip_version="", address="203.0.113.10")
         plan["planned_values"]["root_module"]["resources"][0]["values"].update(
-            address_type="", ip_version="", address="34.8.56.208")
+            address_type="", ip_version="", address="203.0.113.10")
         guard.check_foundation(plan, HOST)
         address["ip_version"] = "IPV6"
         with self.assertRaises(ValueError):
@@ -620,7 +620,7 @@ class DevHttpsGuardTests(unittest.TestCase):
     def test_foundation_rejects_any_additional_or_material_provider_drift(self):
         mutations = (
             ("google_compute_global_address.https", "labels", None, {"unexpected": "label"}),
-            ("google_compute_global_address.https", "address", "34.8.56.208", "34.8.56.209"),
+            ("google_compute_global_address.https", "address", "203.0.113.10", "34.8.56.209"),
             ("google_compute_ssl_policy.https", "custom_features", None, ["TLS_RSA_WITH_AES_128_CBC_SHA"]),
         )
         for address, field, before_value, after_value in mutations:
@@ -667,7 +667,7 @@ class DevHttpsGuardTests(unittest.TestCase):
             "address": "google_compute_global_address.https", "mode": "managed",
             "type": "google_compute_global_address",
             "change": {"actions": ["update"],
-                       "before": {"address": "34.8.56.208"},
+                       "before": {"address": "203.0.113.10"},
                        "after": {"address": "34.8.56.209"}},
         }]
 
@@ -676,7 +676,7 @@ class DevHttpsGuardTests(unittest.TestCase):
 
         message = str(error.exception)
         self.assertIn("expected only labels=None->{}", message)
-        self.assertIn('address: "34.8.56.208" -> "34.8.56.209"', message)
+        self.assertIn('address: "203.0.113.10" -> "34.8.56.209"', message)
 
     def test_foundation_rejects_readback_drift_if_retained_resource_would_change(self):
         plan = partial_foundation_plan()

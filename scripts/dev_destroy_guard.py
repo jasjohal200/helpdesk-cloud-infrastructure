@@ -17,11 +17,11 @@ from dev_https_guard import ACCESS, FOUNDATION
 from dev_infra_guard import EXPECTED
 
 
-REPOSITORY = "earlier-contributor/HelpDeskCloud-Infra"
+REPOSITORY = "jasjohal200/helpdesk-cloud-infrastructure"
 BRANCH = "refs/heads/dev"
-PROJECT_ID = "example-gcp-project"
+PROJECT_ID = "your-gcp-project-id"
 ENVIRONMENT = "dev-infra-destroy"
-STATE_BUCKET = "example-tfstate-bucket"
+STATE_BUCKET = "your-tf-state-bucket"
 BACKENDS = {
     "core": ("terraform", "environments/dev.gcs.tfbackend", "helpdeskcloud/dev"),
     "https-foundation": (
@@ -65,7 +65,7 @@ IDENTITY_FIELDS = (
     "service", "backend_service", "hostname", "network", "database", "instance",
     "certificate", "map", "location", "email",
 )
-CONFIRMATION_PREFIX = "DESTROY dev example-gcp-project"
+CONFIRMATION_PREFIX = "DESTROY dev your-gcp-project-id"
 SHA256 = re.compile(r"\A[0-9a-f]{64}\Z")
 
 

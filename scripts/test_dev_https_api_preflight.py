@@ -34,7 +34,7 @@ class DevHttpsApiPreflightTests(unittest.TestCase):
         self.assertEqual(runner.call_count, 2)
         for call, service in zip(runner.call_args_list, preflight.SERVICES):
             self.assertEqual(call.args[0], [
-                "gcloud", "services", "list", "--enabled", "--project=example-gcp-project",
+                "gcloud", "services", "list", "--enabled", "--project=your-gcp-project-id",
                 f"--filter=config.name={service}", "--format=value(config.name)",
             ])
 
@@ -62,7 +62,7 @@ class DevHttpsApiPreflightTests(unittest.TestCase):
             with self.subTest(states=states):
                 self.assertEqual(preflight.main(["--require-enabled"], Mock(side_effect=results(*states)), out, err), 1)
                 self.assertIn("HTTPS Apply requires", err.getvalue())
-                self.assertIn("--project=example-gcp-project", err.getvalue())
+                self.assertIn("--project=your-gcp-project-id", err.getvalue())
 
 
 if __name__ == "__main__":

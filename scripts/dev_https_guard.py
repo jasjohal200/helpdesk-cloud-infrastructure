@@ -9,11 +9,11 @@ from datetime import datetime
 from pathlib import Path
 
 
-PROJECT = "example-gcp-project"
+PROJECT = "your-gcp-project-id"
 PROJECT_NUMBER = "123456789012"
-LEGACY_HOSTNAME = "helpdeskcloud.chickenkiller.com"
-DYNV6_HOSTNAME = "helpdeskcloud.dynv6.net"
-HTTPS_STATIC_IP = "34.8.56.208"
+LEGACY_HOSTNAME = "helpdesk-old.example.com"
+DYNV6_HOSTNAME = "helpdesk.example.com"
+HTTPS_STATIC_IP = "203.0.113.10"
 HTTPS_GATEWAY_PROXY_NAME = re.compile(
     r"gkegw1-[a-z0-9]+-helpdesk-dev-helpdesk-dev-https(?:-[a-z0-9]+)*"
 )
@@ -555,7 +555,7 @@ def check_foundation(plan, hostname):
     require(dynv6_dns.get("project") == PROJECT and
             dynv6_dns.get("name") == "helpdesk-dev-https-dynv6-dns-auth" and
             dynv6_dns.get("location") == "global" and dynv6_dns.get("domain") == DYNV6_HOSTNAME,
-            "new DNS authorization must target only helpdeskcloud.dynv6.net")
+            "new DNS authorization must target only helpdesk.example.com")
 
     legacy_certificate = resource_after("google_certificate_manager_certificate.https")
     legacy_managed = legacy_certificate.get("managed") or []
@@ -574,7 +574,7 @@ def check_foundation(plan, hostname):
             certificate.get("name") == "helpdesk-dev-https-dynv6-certificate" and
             certificate.get("location") == "global" and len(managed) == 1 and
             managed[0].get("domains") == [DYNV6_HOSTNAME],
-            "new managed certificate must cover only helpdeskcloud.dynv6.net")
+            "new managed certificate must cover only helpdesk.example.com")
     require("google_certificate_manager_dns_authorization.dynv6.id" in configuration_references(
         plan, "google_certificate_manager_certificate.dynv6", ["managed", 0, "dns_authorizations"]),
         "new certificate must reference only the reviewed dynv6 DNS authorization")
