@@ -1,91 +1,147 @@
-# HelpDesk Cloud infrastructure
+# HelpDesk Cloud Infrastructure
 
-This repository owns the Google Cloud infrastructure for the HelpDesk Cloud capstone. The companion [Application repository](https://github.com/earlier-contributor/HelpDeskCloud-App) owns .NET, container, Helm, Kubernetes application delivery and the HTTPS Gateway release.
+> **Project contributors:** Jas Johal (@jasjohal200) and Earlier Contributor (@earlier-contributor). **Original repository:** [earlier-contributor/HelpDeskCloud-Infra](https://github.com/earlier-contributor/HelpDeskCloud-Infra).
 
-## Deployed Dev infrastructure
+Terraform for the Google Cloud foundation behind the HelpDesk ticketing
+application: VPC networking, a GKE Autopilot cluster, private Cloud SQL
+PostgreSQL, Artifact Registry, IAM and Workload Identity, Secret Manager
+metadata, and the HTTPS certificate and IAP access layers.
 
-The Dev environment is in project example-gcp-project (project number 123456789012), region us-east1. Terraform manages the VPC and subnet, GKE Autopilot cluster, Artifact Registry, private Cloud SQL PostgreSQL, IAM identities and grants, Secret Manager metadata, and the HTTPS certificate foundation. The deployed application uses cluster helpdeskcloud-dev-gke, namespace helpdesk-dev and private Cloud SQL instance helpdeskcloud-dev-postgres.
+The companion repository, helpdesk-ticketing-api, owns the application,
+container, Helm charts, and Kubernetes delivery. This repository owns only
+the cloud foundation. Keeping that boundary clean is a core design choice:
+app releases never need infrastructure permissions, and infrastructure
+changes never ride along with an app deploy.
 
-The project-level Terraform service account intentionally retains roles/iap.admin at the owner's request after prior IAM access failures. Preserve this grant. End-user IAP access is a separate exact backend grant for one approved Google account in the https-access root. Stage and Prod variables and state prefixes are prepared, but those environments are not represented as deployed.
+## Architecture
 
-Known deployment evidence: [Dev Terraform Apply #45](https://github.com/earlier-contributor/HelpDeskCloud-Infra/actions/runs/39543113140), [Dev Terraform Plan #42](https://github.com/earlier-contributor/HelpDeskCloud-Infra/actions/runs/39540729992), and [Dev backend initialization #18](https://github.com/earlier-contributor/HelpDeskCloud-Infra/actions/runs/39536157570).
+```text
+User
+  -> DNS -> Google global HTTPS load balancer
+  -> Certificate Manager map + TLS policy
+  -> Identity-Aware Proxy (approved account only)
+  -> GKE Gateway -> internal Service -> app pods
+  -> Cloud SQL Auth Proxy sidecar -> private Cloud SQL PostgreSQL
+```
 
-Read [Architecture](docs/ARCHITECTURE.md), [Deployment](docs/DEPLOYMENT.md), [Rebuild](docs/REBUILD.md), [Operations](docs/OPERATIONS.md), and [Code Walkthrough](docs/CODE-WALKTHROUGH.md). Historical phase and incident notes live in [docs/history](docs/history/README.md); their old status claims are historical.
+Three Terraform roots, each with its own remote state prefix, keep unrelated
+changes isolated:
 
-## Terraform roots and state
+| Root | Responsibility |
+|---|---|
+| `terraform/` | VPC, subnet, GKE, Cloud SQL, Artifact Registry, service accounts, Workload Identity, Secret Manager metadata |
+| `terraform/https-foundation/` | Reserved HTTPS address, TLS policy, certificate map and certificates |
+| `terraform/https-access/` | The single approved-user IAP grant on the backend |
 
-Three roots have separate GCS state prefixes and ownership boundaries:
+Security posture worth noting:
 
-| Root | State prefix | Responsibility |
-|---|---|---|
-| terraform/ | helpdeskcloud/dev | VPC, Artifact Registry, Cloud SQL, GKE, Workload Identity, service accounts and Secret Manager metadata |
-| terraform/https-foundation/ | helpdeskcloud/dev-https | Reserved HTTPS address, TLS policy, Certificate Manager map and certificates |
-| terraform/https-access/ | helpdeskcloud/dev-https-access | The single approved-user IAP grant on the selected backend |
+- Cloud SQL has no public IP; it is reached over private services access.
+- GKE nodes are private and pods use Workload Identity, not static keys.
+- Secret values are external inputs. Terraform manages secret metadata and
+  access, never the payloads.
+- GitHub Actions authenticates to Google Cloud with OIDC short-lived
+  credentials. No service-account keys are stored in the repo.
 
-The existing bucket is example-tfstate-bucket. State names and resource addresses are established; do not rename roots, bucket or prefixes, edit state by hand, or use workspaces as substitutes. The VPC module provides the VPC, subnet, GKE Pod and Service ranges, and private services access range used by both GKE and Cloud SQL. PostgreSQL has no public IPv4. GKE Autopilot nodes are private and Pods use Workload Identity.
+## Operations model
 
-Terraform manages Secret Manager secret metadata and service-account access, while secret payloads are external inputs. OAuth client secrets and DNS-provider credentials are also external; they do not belong in Git or Terraform outputs.
-
-## Six Terraform workflows
-
-The daily engineering route is **Terraform CI → Terraform Dev Plan → protected Terraform Dev Apply**. Operations add three separate, manually controlled workflows:
+Six workflows separate read-only checks from changes:
 
 | Workflow | Trigger | Effect |
 |---|---|---|
-| Terraform CI | Pull request | Offline configuration, policy and guard checks; no Google credentials |
-| Terraform Dev Plan | Manual | Read-only plan and strict drift validation for one selected root |
-| Terraform Dev Apply | Manual | Fresh guarded plan, protected `dev-network-apply` approval, then infrastructure changes |
-| Terraform Drift Detection | Weekly and manual | Read-only plans and sanitized action summaries; never repairs drift |
-| Terraform State Health | Manual | Checks bucket settings, exact state object metadata and version history; never downloads state |
-| Terraform Dev Destroy | Manual, default `plan-only` | Future teardown review with stronger safeguards; **implemented for future use — disabled for live destructive execution** |
+| Terraform CI | Pull request | Offline format, validate, lint, policy, and guard checks; no cloud credentials |
+| Terraform Dev Plan | Manual | Read-only plan for one selected root |
+| Terraform Dev Apply | Manual, protected environment | Fresh guarded plan, approval, then changes |
+| Terraform Drift Detection | Weekly and manual | Report-only drift summary; never auto-repairs |
+| Terraform State Health | Manual | Bucket and state-object metadata audit; never downloads state |
+| Terraform Dev Destroy | Manual, plan-only by default | Future teardown review with strong safeguards; live destroy disabled |
 
-Plan and Apply select the existing root identifiers using these labels: Platform Infrastructure (`core`), HTTPS & Certificates (`https-foundation`), and Identity & Access (`https-access`). The labels do not change root paths, GCS state prefixes, resource addresses or WIF configuration.
+Guard scripts in `scripts/` validate plans before apply and reject unsafe
+changes (for example unexpected IAM grants or deletion of protected
+resources). They are covered by a large Python unit-test suite.
 
-```mermaid
-flowchart LR
-  PR[Infrastructure pull request] --> CI[Terraform CI]
-  CI --> PLAN[Manual Dev Plan]
-  PLAN --> APPLY[Protected Dev Apply]
-  DRIFT[Weekly or manual Drift] -->|read-only plans| STATE[(Three isolated GCS state prefixes)]
-  HEALTH[Manual State Health] -->|bucket and object metadata only| STATE
-  DESTROY[Manual Destroy, plan-only by default] -->|future protected review| STATE
-  APPLY -->|approved changes| GCP[Dev infrastructure]
-  DRIFT -. no repair .-> GCP
-  HEALTH -. no mutation .-> GCP
+## Run checks locally
+
+No cloud account is needed for the offline checks:
+
+```bash
+# Repository layout and safety check (added in this adaptation)
+python3 scripts/repo_health_check.py
+
+# Guard-script test suite (standard library only)
+python3 -m unittest discover -s scripts -p 'test_*.py' -v
 ```
 
-OIDC provides short-lived cloud credentials without service-account keys. Existing WIF provider trust includes exact workflow identities for the retained workflows; this repository-only change did not inspect or modify the live provider configuration. Before running the new workflows, verify the existing provider permits the new workflow refs and that the existing identity has the required read access. GitHub branch and Environment protection remain in force. No Stage or Prod apply workflow is enabled.
+With Terraform installed, also run the same checks CI runs:
 
-## Local validation
+```bash
+terraform -chdir=terraform fmt -check -recursive
+terraform -chdir=terraform init -backend=false -input=false -lockfile=readonly
+terraform -chdir=terraform validate -no-color
+# repeat init/validate for terraform/https-foundation and terraform/https-access
+```
 
-Install Terraform 1.16.2, TFLint and Checkov. From the repository root:
+Honest limits of this adaptation pass: the machine used here has Python 3.12
+but no Terraform binary and no Google Cloud credentials. The Python test
+suite (including the new health-check tests) was run here and passes.
+`terraform validate`, TFLint, Checkov, and any live plan were not re-run in
+this pass; they run in CI and in the manual plan workflow. Nothing in this
+copy has been applied to a cloud account.
 
-    terraform -chdir=terraform fmt -check -recursive
-    terraform -chdir=terraform init -backend=false -input=false -lockfile=readonly
-    terraform -chdir=terraform validate -no-color
-    terraform -chdir=terraform/https-foundation init -backend=false -input=false -lockfile=readonly
-    terraform -chdir=terraform/https-foundation validate -no-color
-    terraform -chdir=terraform/https-access init -backend=false -input=false -lockfile=readonly
-    terraform -chdir=terraform/https-access validate -no-color
-    python -m unittest discover -s scripts -p 'test_*.py' -v
+Do not run apply, destroy, or state-migration commands as cleanup.
+Deployment identity in this copy is placeholder configuration
+(`123456789012` for the cloud project number, `<GITHUB_OWNER_ID>` /
+`<GITHUB_REPO_ID>` in Workload Identity subjects, `operator@example.com`
+for the IAP user, and the adapted repository slug in workflow guards).
+A fresh deployment needs its own project, bucket, variables, and identity
+values configured before use.
 
-CI also runs TFLint on each root and Checkov on Terraform. Backend-free init and validate do not contact GCS. A real read-only Plan needs the existing authorized identity and state access; use the manual workflow and selected root. Do not run apply, destroy, state migration or resource-changing commands as repository cleanup.
+## Skills demonstrated
+
+Relevant to cloud support, IT operations, production support, and junior
+DevOps roles:
+
+- Infrastructure as code discipline: small isolated roots, remote state,
+  lock files, plan-before-apply, and approval gates.
+- Safe change management: drift detection that reports instead of repairing,
+  state-health audits, and a destroy path that is disabled by default.
+- Cloud networking and identity: private services, Workload Identity, OIDC
+  federation from CI, least-privilege IAM grants.
+- Defensive automation: Python guard scripts with unit tests that fail
+  closed on unsafe plans, plus an offline repo health check for triage.
+- Documentation for operators: architecture, deployment, operations, rebuild,
+  and troubleshooting guides in `docs/`.
 
 ## Repository map
 
-- .github/workflows/terraform-ci.yml — credential-free PR checks across all roots.
-- .github/workflows/terraform-dev-plan.yml — manual read-only plan and safety validation.
-- .github/workflows/terraform-dev-apply.yml — separate protected Dev Apply and verification.
-- .github/workflows/terraform-drift.yml — scheduled/manual read-only drift plans.
-- .github/workflows/terraform-state-health.yml — manual, metadata-only state recovery audit.
-- .github/workflows/terraform-dev-destroy.yml — protected-root inventory preview and gated HTTPS access teardown review.
-- scripts/dev_infra_guard.py — strict core plan, drift, IAM and post-apply evidence checks.
-- scripts/dev_destroy_guard.py — exact target, backup, environment and inventory checks for future teardown.
-- scripts/terraform_state_health.py — bucket, prefix, lifecycle and version-history policy checks.
-- scripts/dev_https_guard.py — HTTPS foundation/access plan safety checks.
-- scripts/prepare_dev_https_target.sh — read-only backend discovery for the isolated HTTPS Plan.
-- terraform/ — core network, data, cluster and identity root.
-- terraform/https-foundation/ — certificate, address, map and TLS policy root.
-- terraform/https-access/ — narrowly scoped IAP access root.
-- terraform/modules/network/ — reusable VPC and private services networking.
-- docs/history/ — retained implementation history and incident records.
+- `terraform/` - core root plus the network module.
+- `terraform/https-foundation/`, `terraform/https-access/` - HTTPS and IAP roots.
+- `scripts/` - plan guards, state-health checks, and their tests.
+- `.github/workflows/` - the six operations workflows plus CI.
+- `docs/` - [ARCHITECTURE](docs/ARCHITECTURE.md),
+  [DEPLOYMENT](docs/DEPLOYMENT.md), [OPERATIONS](docs/OPERATIONS.md),
+  [REBUILD](docs/REBUILD.md), [CODE-WALKTHROUGH](docs/CODE-WALKTHROUGH.md),
+  and [TROUBLESHOOTING](docs/TROUBLESHOOTING.md).
+
+## Troubleshooting
+
+Common failures and first checks are in
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+## Repository notes
+
+This copy preserves earlier commit history untouched, including the
+guard scripts and their tests. Changes in this portfolio copy, as
+new commits on top:
+
+- This README, rewritten for a cloud support and junior DevOps audience, with
+  honest notes on what was verified locally.
+- `scripts/repo_health_check.py` with unit tests: an offline check that
+  the Terraform roots, workflows, and docs are present and that no state or
+  credential files are committed.
+- `docs/TROUBLESHOOTING.md` and a lightweight CI workflow for the
+  Python checks.
+- The `docs/history/` phase notes are removed. They remain available in the
+  original repository and in this repo's earlier commits.
+
+The deployed Dev infrastructure described in earlier versions of the
+README and docs is not operated from this copy.
