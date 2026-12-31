@@ -18,9 +18,7 @@ The apply workflow has separate core and HTTPS target paths because they have di
 
 ## Evidence and limitations
 
-- [Terraform Dev Apply #45](https://github.com/earlier-contributor/HelpDeskCloud-Infra/actions/runs/39543113140) succeeded on the verified baseline.
-- [Terraform Dev Plan #42](https://github.com/earlier-contributor/HelpDeskCloud-Infra/actions/runs/39540729992) succeeded with the retained OIDC and GCS backend path.
-- [Terraform Dev Backend Check #18](https://github.com/earlier-contributor/HelpDeskCloud-Infra/actions/runs/39536157570) is historical validation; the standalone workflow is retired.
+- Historical workflow runs in the original repository validated the apply, plan, and backend paths on the original deployment; those run records are not reproduced in this adapted copy.
 
 Local backend-free validation does not prove live state access. A new read-only Plan requires the existing authorized Google identity and access to the existing GCS bucket. No automated Apply or Stage/Prod deployment is enabled.
 

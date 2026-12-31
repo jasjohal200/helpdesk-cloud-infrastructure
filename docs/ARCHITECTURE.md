@@ -3,8 +3,8 @@
 ## Deployed Dev request path
 
     User
-      → helpdeskcloud.dynv6.net DNS
-      → Google global HTTPS load balancer at 34.8.56.208
+      → helpdesk.example.com DNS
+      → Google global HTTPS load balancer at 203.0.113.10
       → Certificate Manager certificate map and TLS 1.2+ policy
       → Google Identity-Aware Proxy
       → GKE Gateway in helpdesk-dev
@@ -12,7 +12,7 @@
       → two ASP.NET Core pods and Cloud SQL Auth Proxy sidecars
       → private Cloud SQL PostgreSQL 17
 
-Terraform owns the shared cloud foundation and the three isolated state roots. The App repository owns Kubernetes application and Gateway release manifests. Google IAP is attached to the GKE backend; the app also validates Google's signed identity assertion. The active host is helpdeskcloud.dynv6.net. Its IAP backend service ID is 0000000000000000000.
+Terraform owns the shared cloud foundation and the three isolated state roots. The App repository owns Kubernetes application and Gateway release manifests. Google IAP is attached to the GKE backend; the app also validates Google's signed identity assertion. The active host is helpdesk.example.com. Its IAP backend service ID is 0000000000000000000.
 
 ## Core Terraform root
 
@@ -22,7 +22,7 @@ Secret values, OAuth client credentials and DNS-provider credentials are externa
 
 ## HTTPS foundation and access roots
 
-terraform/https-foundation/ owns the reserved static address, TLS policy, Certificate Manager map, managed certificates and hostname entries. terraform/https-access/ owns the exact user-level IAP role binding on the chosen GKE backend. The active approved user is contributor@users.noreply.github.com with roles/iap.httpsResourceAccessor on that backend.
+terraform/https-foundation/ owns the reserved static address, TLS policy, Certificate Manager map, managed certificates and hostname entries. terraform/https-access/ owns the exact user-level IAP role binding on the chosen GKE backend. The active approved user is operator@example.com with roles/iap.httpsResourceAccessor on that backend.
 
 The Terraform service account keeps project-level roles/iap.admin at the owner's explicit request. This administrative grant is separate from the narrow application-user grant and must remain.
 
@@ -45,4 +45,4 @@ Terraform CI has no Google credentials and validates repository changes. Dev Pla
 
 Terraform Dev Destroy is a manual future-use workflow with a safe preview as its default. For `core` and `https-foundation`, it reports state identities and retained deletion protections without requesting a destroy plan; destroy mode is rejected for those roots. For `https-access`, it creates a real plan using the discovered backend and configured allowed email. Fingerprints include resource type, address, stable identity, state object generation, lineage and serial. Any future execution requires the exact Dev project/ref/root, a separately reviewed matching fingerprint, an independent required reviewer with self-review blocked, dev-only Environment rules, a disabled-by-default opt-in, typed confirmation and verified restore-tested backups. It is **implemented for future use — disabled for live destructive execution**. It does not create the Environment or enable the opt-in. SQL deletion protection and certificate `prevent_destroy` remain enabled.
 
-The state bucket is example-tfstate-bucket with independent prefixes helpdeskcloud/dev, helpdeskcloud/dev-https and helpdeskcloud/dev-https-access. Separate roots keep unrelated resource ownership and plans isolated. Stage and Prod prefixes are prepared but are not deployments. Never rename the bucket or prefixes or move resources between roots without a separate state migration plan.
+The state bucket is your-tf-state-bucket with independent prefixes helpdeskcloud/dev, helpdeskcloud/dev-https and helpdeskcloud/dev-https-access. Separate roots keep unrelated resource ownership and plans isolated. Stage and Prod prefixes are prepared but are not deployments. Never rename the bucket or prefixes or move resources between roots without a separate state migration plan.

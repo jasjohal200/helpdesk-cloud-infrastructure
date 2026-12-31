@@ -11,15 +11,15 @@ Local checks that do not access GCS:
     terraform -chdir=terraform validate
     python -m unittest discover -s scripts -p 'test_*.py' -v
 
-The backend prefixes are helpdeskcloud/dev, helpdeskcloud/dev-https and helpdeskcloud/dev-https-access in bucket example-tfstate-bucket. A plan with zero requested changes may still report provider drift. Read the guard's drift report and the complete plan before any approved Apply.
+The backend prefixes are helpdeskcloud/dev, helpdeskcloud/dev-https and helpdeskcloud/dev-https-access in bucket your-tf-state-bucket. A plan with zero requested changes may still report provider drift. Read the guard's drift report and the complete plan before any approved Apply.
 
 ## Owner-approved IAP Admin access
 
-The project-level Terraform service account intentionally retains roles/iap.admin. The owner explicitly requested it after previous IAP IAM failures. Do not revoke, reduce or replace it as part of cleanup. The single-user end-user grant remains a distinct roles/iap.httpsResourceAccessor binding in the https-access root, on the exact GKE backend and for contributor@users.noreply.github.com
+The project-level Terraform service account intentionally retains roles/iap.admin. The owner explicitly requested it after previous IAP IAM failures. Do not revoke, reduce or replace it as part of cleanup. The single-user end-user grant remains a distinct roles/iap.httpsResourceAccessor binding in the https-access root, on the exact GKE backend and for operator@example.com.
 
 ## Deprecated FreeDNS resources
 
-The current hostname is helpdeskcloud.dynv6.net. The older hostname helpdeskcloud.chickenkiller.com remains Terraform-managed and protected with prevent_destroy. Its exact addresses in terraform/https-foundation are:
+The current hostname is helpdesk.example.com. The older hostname helpdesk-old.example.com remains Terraform-managed and protected with prevent_destroy. Its exact addresses in terraform/https-foundation are:
 
 - google_certificate_manager_dns_authorization.https
 - google_certificate_manager_certificate.https

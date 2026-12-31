@@ -8,8 +8,8 @@ You need an authorized Google Cloud project administrator, the existing project 
 
 ## Dependency order
 
-1. **Project and APIs:** Confirm project example-gcp-project and project number 123456789012. Confirm Compute, Service Networking, Artifact Registry, Cloud SQL Admin, GKE, IAM, Secret Manager, Certificate Manager and IAP APIs. Use an administrator for one-time API enablement.
-2. **Terraform state:** Confirm bucket example-tfstate-bucket and existing prefixes helpdeskcloud/dev, helpdeskcloud/dev-https and helpdeskcloud/dev-https-access. Do not initialize a replacement state or copy state over the live prefixes.
+1. **Project and APIs:** Confirm project your-gcp-project-id and project number 123456789012. Confirm Compute, Service Networking, Artifact Registry, Cloud SQL Admin, GKE, IAM, Secret Manager, Certificate Manager and IAP APIs. Use an administrator for one-time API enablement.
+2. **Terraform state:** Confirm bucket your-tf-state-bucket and existing prefixes helpdeskcloud/dev, helpdeskcloud/dev-https and helpdeskcloud/dev-https-access. Do not initialize a replacement state or copy state over the live prefixes.
 3. **Core network:** Review the terraform/ plan for the existing VPC, subnet, secondary ranges and private services access. Preserve all resource addresses and CIDRs. The network is a dependency for private Cloud SQL and GKE.
 4. **Artifact Registry and Cloud SQL:** Review the core plan and retain repository immutability, private PostgreSQL connectivity, backups and deletion protection. Cloud SQL must use the VPC's private services connection and have no public IPv4.
 5. **GKE Autopilot:** Create or verify the cluster on that VPC, with private nodes, configured Pod identity pool and Secret Manager CSI integration. Keep the existing node service account and image pull permissions.
@@ -21,10 +21,10 @@ You need an authorized Google Cloud project administrator, the existing project 
 11. **HTTPS foundation:** Plan the https-foundation root and retain the static IP, TLS policy, Certificate Manager map and active managed certificate. Publish the DNS authorization record at the external DNS provider and wait for certificate readiness.
 12. **OAuth and IAP:** Configure the OAuth client and secret outside Git. Grant the approved user roles/iap.httpsResourceAccessor only on the intended backend. Keep the broader project IAP Admin role on the Terraform identity at the owner's request.
 13. **Backend and JWT audience:** Discover the exact GKE backend after the Gateway exists. The current backend ID is 0000000000000000000. Configure the application with the canonical IAP audience and the approved email. Preserve signature, issuer, audience and email validation.
-14. **HTTPS access and Gateway:** Run the https-access Plan only after the backend is present. Follow the App runbook to install the edge Helm release with hostname helpdeskcloud.dynv6.net, IP 34.8.56.208, map helpdesk-dev-https-map and TLS policy helpdesk-dev-https-tls. Expose HTTPS 443 only.
+14. **HTTPS access and Gateway:** Run the https-access Plan only after the backend is present. Follow the App runbook to install the edge Helm release with hostname helpdesk.example.com, IP 203.0.113.10, map helpdesk-dev-https-map and TLS policy helpdesk-dev-https-tls. Expose HTTPS 443 only.
 15. **DNS and verification:** Confirm DNS resolves to the reserved address and use ordinary TLS verification. Test approved login, denial for an unauthorized Google identity, anonymous ticket API denial, app health, ticket creation and persistence. Record run links and image digests, never credentials or ticket contents.
 
-The app repository's [rebuild runbook](https://github.com/earlier-contributor/HelpDeskCloud-App/blob/dev/docs/REBUILD.md) has the detailed 16-step app and Kubernetes procedure. Stage and Prod remain prepared environments, not live deployments.
+The app repository's [rebuild runbook](https://github.com/jasjohal200/helpdesk-ticketing-api/blob/dev/docs/REBUILD.md) has the detailed 16-step app and Kubernetes procedure. Stage and Prod remain prepared environments, not live deployments.
 
 ## Future teardown order
 
