@@ -12,7 +12,7 @@
       → two ASP.NET Core pods and Cloud SQL Auth Proxy sidecars
       → private Cloud SQL PostgreSQL 17
 
-Terraform owns the shared cloud foundation and the three isolated state roots. The App repository owns Kubernetes application and Gateway release manifests. Google IAP is attached to the GKE backend; the app also validates Google's signed identity assertion. The active host is helpdesk.example.com. Its IAP backend service ID is 0000000000000000000.
+Terraform owns the shared cloud foundation and the three isolated state roots. The App repository owns Kubernetes application and Gateway release manifests. Google IAP is attached to the GKE backend; the app also validates Google's signed identity assertion. The example host is helpdesk.example.com. Discover the active IAP backend service ID from Google Cloud after provisioning.
 
 ## Core Terraform root
 
