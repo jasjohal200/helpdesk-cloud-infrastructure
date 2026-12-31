@@ -17,8 +17,8 @@ jobs:
           SOURCE: ${{ github.head_ref }}
           TARGET: ${{ github.base_ref }}
         run: |
-          # Dev accepts maintained feature and Codex branches; Stage and Prod follow the release chain.
-          if [[ "$TARGET" == "dev" && ( "$SOURCE" == feature/* || "$SOURCE" == codex/* ) ]] ||
+          # Dev accepts maintained feature and maintenance branches; Stage and Prod follow the release chain.
+          if [[ "$TARGET" == "dev" && ( "$SOURCE" == feature/* || "$SOURCE" == maintenance/* ) ]] ||
              [[ "$TARGET" == "stage" && "$SOURCE" == "dev" ]] ||
              [[ "$TARGET" == "prod" && "$SOURCE" == "stage" ]]; then
             echo "Allowed promotion route: $SOURCE -> $TARGET"
