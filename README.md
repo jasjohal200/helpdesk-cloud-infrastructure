@@ -1,6 +1,6 @@
 # HelpDesk Cloud Infrastructure
 
-> **Project contributors:** Jas Johal (@jasjohal200) and Earlier Contributor (@earlier-contributor). **Original repository:** [earlier-contributor/HelpDeskCloud-Infra](https://github.com/earlier-contributor/HelpDeskCloud-Infra).
+> **Contributors:** Jas Johal (@jasjohal200) and an earlier contributor whose personal identifiers are omitted by agreement. Earlier contributions remain in the project history.
 
 Terraform for the Google Cloud foundation behind the HelpDesk ticketing
 application: VPC networking, a GKE Autopilot cluster, private Cloud SQL
