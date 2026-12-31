@@ -1,9 +1,9 @@
 variable "project_id" {
   description = "Existing HelpDeskCloud project."
   type        = string
-  default     = "example-gcp-project"
+  default     = "your-gcp-project-id"
   validation {
-    condition     = var.project_id == "example-gcp-project"
+    condition     = var.project_id == "your-gcp-project-id"
     error_message = "This root is scoped only to the approved HelpDeskCloud Dev project."
   }
 }
