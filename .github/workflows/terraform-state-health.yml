@@ -11,15 +11,15 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROJECT_ID: example-gcp-project
-  STATE_BUCKET: example-tfstate-bucket
-  STATE_SERVICE_ACCOUNT: helpdesk-terraform-dev@example-gcp-project.iam.gserviceaccount.com
+  PROJECT_ID: your-gcp-project-id
+  STATE_BUCKET: your-tf-state-bucket
+  STATE_SERVICE_ACCOUNT: helpdesk-terraform-dev@your-gcp-project-id.iam.gserviceaccount.com
   WIF_PROVIDER: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-infra-dev
 
 jobs:
   state-health:
     name: Inspect backend and recovery metadata (no state download)
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-Infra' && github.ref == 'refs/heads/dev'
+    if: github.repository == 'jasjohal200/helpdesk-cloud-infrastructure' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

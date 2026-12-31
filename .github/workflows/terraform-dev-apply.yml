@@ -22,7 +22,7 @@ jobs:
   # Review a fresh plan first; the separate protected job below applies only after its checks pass.
   review-plan:
     name: Plan Platform Infrastructure (core)
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-Infra' && github.ref == 'refs/heads/dev' && inputs.target == 'core'
+    if: github.repository == 'jasjohal200/helpdesk-cloud-infrastructure' && github.ref == 'refs/heads/dev' && inputs.target == 'core'
     outputs:
       drift_fingerprint: ${{ steps.reviewed-drift.outputs.fingerprint }}
     runs-on: ubuntu-latest
@@ -47,15 +47,15 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           REF: ${{ github.ref }}
         run: |
-          test "$REPOSITORY" = "earlier-contributor/HelpDeskCloud-Infra"
+          test "$REPOSITORY" = "jasjohal200/helpdesk-cloud-infrastructure"
           test "$REF" = "refs/heads/dev"
 
       - name: Authenticate with existing Dev OIDC
         uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-infra-dev
-          service_account: helpdesk-terraform-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-terraform-dev@your-gcp-project-id.iam.gserviceaccount.com
           create_credentials_file: true
 
       - name: Install Terraform 1.16.2
@@ -69,7 +69,7 @@ jobs:
       - name: Require existing Dev APIs
         run: |
           set -euo pipefail
-          enabled=$(gcloud services list --enabled --project=example-gcp-project --format='value(config.name)')
+          enabled=$(gcloud services list --enabled --project=your-gcp-project-id --format='value(config.name)')
           for service in compute.googleapis.com servicenetworking.googleapis.com artifactregistry.googleapis.com sqladmin.googleapis.com container.googleapis.com iam.googleapis.com secretmanager.googleapis.com; do
             if ! grep -Fxq "$service" <<< "$enabled"; then
               echo "::error::Required API $service is not enabled. No API was changed."
@@ -82,7 +82,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          gcloud projects get-iam-policy example-gcp-project --format=json > "$RUNNER_TEMP/project-iam.json"
+          gcloud projects get-iam-policy your-gcp-project-id --format=json > "$RUNNER_TEMP/project-iam.json"
           python ../scripts/dev_infra_guard.py check-project-iam "$RUNNER_TEMP/project-iam.json"
 
       - name: Initialize Dev remote state
@@ -98,8 +98,8 @@ jobs:
           json_file="$RUNNER_TEMP/dev-infra-review.json"
           terraform plan -input=false -no-color -lock-timeout=5m -var-file=environments/dev.tfvars -out="$plan_file"
           terraform show -json "$plan_file" > "$json_file"
-          gcloud secrets get-iam-policy helpdesk-dev-db-connection --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-secret-iam.json"
-          gcloud secrets get-iam-policy helpdesk-dev-db-admin-password --project=example-gcp-project --format=json > "$RUNNER_TEMP/admin-secret-iam.json"
+          gcloud secrets get-iam-policy helpdesk-dev-db-connection --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-secret-iam.json"
+          gcloud secrets get-iam-policy helpdesk-dev-db-admin-password --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/admin-secret-iam.json"
           python ../scripts/dev_infra_guard.py diagnose-drift "$json_file"
           python ../scripts/dev_infra_guard.py check-plan "$json_file" \
             "$RUNNER_TEMP/app-secret-iam.json" "$RUNNER_TEMP/admin-secret-iam.json" \
@@ -123,7 +123,7 @@ jobs:
     needs: review-plan
     if: >-
       always() &&
-      github.repository == 'earlier-contributor/HelpDeskCloud-Infra' &&
+      github.repository == 'jasjohal200/helpdesk-cloud-infrastructure' &&
       github.ref == 'refs/heads/dev' &&
       inputs.target == 'core' &&
       needs.review-plan.result == 'success'
@@ -159,9 +159,9 @@ jobs:
       - name: Reauthenticate with existing Dev OIDC
         uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-infra-dev
-          service_account: helpdesk-terraform-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-terraform-dev@your-gcp-project-id.iam.gserviceaccount.com
           create_credentials_file: true
 
       - name: Install gcloud for read-only checks
@@ -171,7 +171,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          gcloud projects get-iam-policy example-gcp-project --format=json > "$RUNNER_TEMP/project-iam.json"
+          gcloud projects get-iam-policy your-gcp-project-id --format=json > "$RUNNER_TEMP/project-iam.json"
           python ../scripts/dev_infra_guard.py check-project-iam "$RUNNER_TEMP/project-iam.json"
 
       - name: Install Terraform 1.16.2
@@ -192,8 +192,8 @@ jobs:
           json_file="$RUNNER_TEMP/dev-infra-apply.json"
           terraform plan -input=false -no-color -lock-timeout=5m -var-file=environments/dev.tfvars -out="$plan_file"
           terraform show -json "$plan_file" > "$json_file"
-          gcloud secrets get-iam-policy helpdesk-dev-db-connection --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-secret-iam.json"
-          gcloud secrets get-iam-policy helpdesk-dev-db-admin-password --project=example-gcp-project --format=json > "$RUNNER_TEMP/admin-secret-iam.json"
+          gcloud secrets get-iam-policy helpdesk-dev-db-connection --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-secret-iam.json"
+          gcloud secrets get-iam-policy helpdesk-dev-db-admin-password --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/admin-secret-iam.json"
           python ../scripts/dev_infra_guard.py diagnose-drift "$json_file"
           current_fingerprint=$(python ../scripts/dev_infra_guard.py review-drift "$json_file")
           if [[ "$current_fingerprint" != "$REVIEWED_DRIFT_FINGERPRINT" ]]; then
@@ -223,37 +223,37 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          gcloud compute networks describe helpdeskcloud-dev-vpc --project=example-gcp-project --format=json > "$RUNNER_TEMP/vpc.json"
-          gcloud compute networks subnets describe helpdeskcloud-dev-subnet --region=us-east1 --project=example-gcp-project --format=json > "$RUNNER_TEMP/subnet.json"
-          gcloud compute addresses describe helpdeskcloud-dev-psa --global --project=example-gcp-project --format=json > "$RUNNER_TEMP/psa.json"
-          gcloud services vpc-peerings list --network=helpdeskcloud-dev-vpc --service=servicenetworking.googleapis.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/connections.json"
-          gcloud artifacts repositories describe helpdeskcloud-dev-images --location=us-east1 --project=example-gcp-project --format=json > "$RUNNER_TEMP/registry.json"
-          gcloud artifacts repositories get-iam-policy helpdeskcloud-dev-images --location=us-east1 --project=example-gcp-project --format=json > "$RUNNER_TEMP/registry-iam.json"
-          gcloud projects get-iam-policy example-gcp-project --format=json > "$RUNNER_TEMP/project-iam.json"
-          gcloud sql instances describe helpdeskcloud-dev-postgres --project=example-gcp-project --format=json > "$RUNNER_TEMP/sql.json"
-          gcloud sql databases list --instance=helpdeskcloud-dev-postgres --project=example-gcp-project --format=json > "$RUNNER_TEMP/databases.json"
-          gcloud container clusters describe helpdeskcloud-dev-gke --region=us-east1 --project=example-gcp-project --format=json > "$RUNNER_TEMP/cluster.json"
-          gcloud iam service-accounts describe helpdesk-gke-node-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/node-sa.json"
-          gcloud iam service-accounts describe helpdesk-app-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-sa.json"
-          gcloud iam service-accounts describe helpdesk-migrate-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/migration-sa.json"
-          gcloud secrets describe helpdesk-dev-db-connection --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-secret.json"
-          gcloud secrets describe helpdesk-dev-db-admin-password --project=example-gcp-project --format=json > "$RUNNER_TEMP/admin-secret.json"
-          gcloud iam service-accounts get-iam-policy helpdesk-app-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-sa-iam.json"
-          gcloud iam service-accounts get-iam-policy helpdesk-migrate-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/migration-sa-iam.json"
-          gcloud secrets get-iam-policy helpdesk-dev-db-connection --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-secret-iam.json"
-          gcloud secrets get-iam-policy helpdesk-dev-db-admin-password --project=example-gcp-project --format=json > "$RUNNER_TEMP/admin-secret-iam.json"
-          gcloud iam service-accounts describe helpdesk-app-support-pub-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/support-image-publisher-sa.json"
-          gcloud iam service-accounts get-iam-policy helpdesk-app-support-pub-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/support-image-publisher-sa-iam.json"
-          gcloud iam workload-identity-pools providers describe github-app-support-images-dev --workload-identity-pool=helpdesk-github --location=global --project=example-gcp-project --format=json > "$RUNNER_TEMP/support-image-provider.json"
-          gcloud iam service-accounts describe helpdesk-app-migr-runner-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/migration-runner-sa.json"
-          gcloud iam service-accounts get-iam-policy helpdesk-app-migr-runner-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/migration-runner-sa-iam.json"
-          gcloud iam workload-identity-pools providers describe github-app-migration-dev --workload-identity-pool=helpdesk-github --location=global --project=example-gcp-project --format=json > "$RUNNER_TEMP/migration-runner-provider.json"
-          gcloud iam service-accounts describe helpdesk-app-publisher-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-publisher-sa.json"
-          gcloud iam service-accounts get-iam-policy helpdesk-app-publisher-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-publisher-sa-iam.json"
-          gcloud iam workload-identity-pools providers describe github-app-publish-dev --workload-identity-pool=helpdesk-github --location=global --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-publisher-provider.json"
-          gcloud iam service-accounts describe helpdesk-app-deployer-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-deployer-sa.json"
-          gcloud iam service-accounts get-iam-policy helpdesk-app-deployer-dev@example-gcp-project.iam.gserviceaccount.com --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-deployer-sa-iam.json"
-          gcloud iam workload-identity-pools providers describe github-app-deploy-dev --workload-identity-pool=helpdesk-github --location=global --project=example-gcp-project --format=json > "$RUNNER_TEMP/app-deployer-provider.json"
+          gcloud compute networks describe helpdeskcloud-dev-vpc --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/vpc.json"
+          gcloud compute networks subnets describe helpdeskcloud-dev-subnet --region=us-east1 --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/subnet.json"
+          gcloud compute addresses describe helpdeskcloud-dev-psa --global --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/psa.json"
+          gcloud services vpc-peerings list --network=helpdeskcloud-dev-vpc --service=servicenetworking.googleapis.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/connections.json"
+          gcloud artifacts repositories describe helpdeskcloud-dev-images --location=us-east1 --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/registry.json"
+          gcloud artifacts repositories get-iam-policy helpdeskcloud-dev-images --location=us-east1 --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/registry-iam.json"
+          gcloud projects get-iam-policy your-gcp-project-id --format=json > "$RUNNER_TEMP/project-iam.json"
+          gcloud sql instances describe helpdeskcloud-dev-postgres --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/sql.json"
+          gcloud sql databases list --instance=helpdeskcloud-dev-postgres --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/databases.json"
+          gcloud container clusters describe helpdeskcloud-dev-gke --region=us-east1 --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/cluster.json"
+          gcloud iam service-accounts describe helpdesk-gke-node-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/node-sa.json"
+          gcloud iam service-accounts describe helpdesk-app-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-sa.json"
+          gcloud iam service-accounts describe helpdesk-migrate-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/migration-sa.json"
+          gcloud secrets describe helpdesk-dev-db-connection --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-secret.json"
+          gcloud secrets describe helpdesk-dev-db-admin-password --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/admin-secret.json"
+          gcloud iam service-accounts get-iam-policy helpdesk-app-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-sa-iam.json"
+          gcloud iam service-accounts get-iam-policy helpdesk-migrate-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/migration-sa-iam.json"
+          gcloud secrets get-iam-policy helpdesk-dev-db-connection --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-secret-iam.json"
+          gcloud secrets get-iam-policy helpdesk-dev-db-admin-password --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/admin-secret-iam.json"
+          gcloud iam service-accounts describe helpdesk-app-support-pub-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/support-image-publisher-sa.json"
+          gcloud iam service-accounts get-iam-policy helpdesk-app-support-pub-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/support-image-publisher-sa-iam.json"
+          gcloud iam workload-identity-pools providers describe github-app-support-images-dev --workload-identity-pool=helpdesk-github --location=global --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/support-image-provider.json"
+          gcloud iam service-accounts describe helpdesk-app-migr-runner-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/migration-runner-sa.json"
+          gcloud iam service-accounts get-iam-policy helpdesk-app-migr-runner-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/migration-runner-sa-iam.json"
+          gcloud iam workload-identity-pools providers describe github-app-migration-dev --workload-identity-pool=helpdesk-github --location=global --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/migration-runner-provider.json"
+          gcloud iam service-accounts describe helpdesk-app-publisher-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-publisher-sa.json"
+          gcloud iam service-accounts get-iam-policy helpdesk-app-publisher-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-publisher-sa-iam.json"
+          gcloud iam workload-identity-pools providers describe github-app-publish-dev --workload-identity-pool=helpdesk-github --location=global --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-publisher-provider.json"
+          gcloud iam service-accounts describe helpdesk-app-deployer-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-deployer-sa.json"
+          gcloud iam service-accounts get-iam-policy helpdesk-app-deployer-dev@your-gcp-project-id.iam.gserviceaccount.com --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-deployer-sa-iam.json"
+          gcloud iam workload-identity-pools providers describe github-app-deploy-dev --workload-identity-pool=helpdesk-github --location=global --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/app-deployer-provider.json"
           terraform state list > "$RUNNER_TEMP/state-addresses.txt"
           terraform output -json > "$RUNNER_TEMP/outputs.json"
           terraform show -json > "$RUNNER_TEMP/state.json"
@@ -277,7 +277,7 @@ jobs:
 
   review-https-plan:
     name: Plan ${{ inputs.target == 'https-foundation' && 'HTTPS & Certificates (https-foundation)' || 'Identity & Access (https-access)' }}
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-Infra' && github.ref == 'refs/heads/dev' && inputs.target != 'core'
+    if: github.repository == 'jasjohal200/helpdesk-cloud-infrastructure' && github.ref == 'refs/heads/dev' && inputs.target != 'core'
     outputs:
       ready: ${{ steps.prepare-target.outputs.ready }}
       hostname: ${{ steps.prepare-target.outputs.hostname }}
@@ -306,7 +306,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           REF: ${{ github.ref }}
         run: |
-          test "$REPOSITORY" = "earlier-contributor/HelpDeskCloud-Infra"
+          test "$REPOSITORY" = "jasjohal200/helpdesk-cloud-infrastructure"
           test "$REF" = "refs/heads/dev"
 
       - name: Validate selected Terraform target
@@ -321,9 +321,9 @@ jobs:
       - name: Authenticate with the existing Dev OIDC provider
         uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-infra-dev
-          service_account: helpdesk-terraform-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-terraform-dev@your-gcp-project-id.iam.gserviceaccount.com
           create_credentials_file: true
 
       - name: Install GKE access tools
@@ -336,7 +336,7 @@ jobs:
         if: inputs.target == 'https-foundation'
         run: |
           echo 'Certificate Manager and IAP must be enabled once by a project administrator before Apply.' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Run: `gcloud services enable certificatemanager.googleapis.com iap.googleapis.com --project=example-gcp-project`' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Run: `gcloud services enable certificatemanager.googleapis.com iap.googleapis.com --project=your-gcp-project-id`' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Prepare selected HTTPS target
         id: prepare-target
@@ -382,7 +382,7 @@ jobs:
   approved-https-apply:
     name: Apply ${{ inputs.target == 'https-foundation' && 'HTTPS & Certificates (https-foundation)' || 'Identity & Access (https-access)' }}
     needs: review-https-plan
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-Infra' && github.ref == 'refs/heads/dev' && inputs.target != 'core' && needs.review-https-plan.result == 'success' && needs.review-https-plan.outputs.ready == 'true'
+    if: github.repository == 'jasjohal200/helpdesk-cloud-infrastructure' && github.ref == 'refs/heads/dev' && inputs.target != 'core' && needs.review-https-plan.result == 'success' && needs.review-https-plan.outputs.ready == 'true'
     environment: dev-network-apply
     runs-on: ubuntu-latest
     permissions:
@@ -417,9 +417,9 @@ jobs:
       - name: Reauthenticate with existing Dev OIDC
         uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-infra-dev
-          service_account: helpdesk-terraform-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-terraform-dev@your-gcp-project-id.iam.gserviceaccount.com
           create_credentials_file: true
 
       - name: Install gcloud for HTTPS resource checks
@@ -533,25 +533,25 @@ jobs:
           }
 
           describe_with_retry 'GCP project identity' "$RUNNER_TEMP/https-project.json" \
-            gcloud projects describe example-gcp-project
+            gcloud projects describe your-gcp-project-id
           describe_with_retry 'reserved HTTPS address' "$RUNNER_TEMP/https-address.json" \
-            gcloud compute addresses describe helpdesk-dev-https-ip --global --project=example-gcp-project
+            gcloud compute addresses describe helpdesk-dev-https-ip --global --project=your-gcp-project-id
           describe_with_retry 'HTTPS SSL policy' "$RUNNER_TEMP/https-ssl-policy.json" \
-            gcloud compute ssl-policies describe helpdesk-dev-https-tls --project=example-gcp-project
+            gcloud compute ssl-policies describe helpdesk-dev-https-tls --project=your-gcp-project-id
           describe_with_retry 'Retained legacy Certificate Manager DNS authorization' "$RUNNER_TEMP/https-legacy-dns-auth.json" \
-            gcloud certificate-manager dns-authorizations describe helpdesk-dev-https-dns-auth --location=global --project=example-gcp-project
+            gcloud certificate-manager dns-authorizations describe helpdesk-dev-https-dns-auth --location=global --project=your-gcp-project-id
           describe_with_retry 'Retained legacy managed HTTPS certificate' "$RUNNER_TEMP/https-legacy-certificate.json" \
-            gcloud certificate-manager certificates describe helpdesk-dev-https-certificate --location=global --project=example-gcp-project
+            gcloud certificate-manager certificates describe helpdesk-dev-https-certificate --location=global --project=your-gcp-project-id
           describe_with_retry 'New dynv6 Certificate Manager DNS authorization' "$RUNNER_TEMP/https-dynv6-dns-auth.json" \
-            gcloud certificate-manager dns-authorizations describe helpdesk-dev-https-dynv6-dns-auth --location=global --project=example-gcp-project
+            gcloud certificate-manager dns-authorizations describe helpdesk-dev-https-dynv6-dns-auth --location=global --project=your-gcp-project-id
           describe_with_retry 'New dynv6 managed HTTPS certificate' "$RUNNER_TEMP/https-dynv6-certificate.json" \
-            gcloud certificate-manager certificates describe helpdesk-dev-https-dynv6-certificate --location=global --project=example-gcp-project
+            gcloud certificate-manager certificates describe helpdesk-dev-https-dynv6-certificate --location=global --project=your-gcp-project-id
           describe_with_retry 'HTTPS certificate map' "$RUNNER_TEMP/https-certificate-map.json" \
-            gcloud certificate-manager maps describe helpdesk-dev-https-map --location=global --project=example-gcp-project
+            gcloud certificate-manager maps describe helpdesk-dev-https-map --location=global --project=your-gcp-project-id
           describe_with_retry 'Retained legacy HTTPS certificate map entry' "$RUNNER_TEMP/https-legacy-certificate-map-entry.json" \
-            gcloud certificate-manager maps entries describe helpdesk-dev-https-host --map=helpdesk-dev-https-map --location=global --project=example-gcp-project
+            gcloud certificate-manager maps entries describe helpdesk-dev-https-host --map=helpdesk-dev-https-map --location=global --project=your-gcp-project-id
           describe_with_retry 'New dynv6 HTTPS certificate map entry' "$RUNNER_TEMP/https-dynv6-certificate-map-entry.json" \
-            gcloud certificate-manager maps entries describe helpdesk-dev-https-dynv6-host --map=helpdesk-dev-https-map --location=global --project=example-gcp-project
+            gcloud certificate-manager maps entries describe helpdesk-dev-https-dynv6-host --map=helpdesk-dev-https-map --location=global --project=your-gcp-project-id
 
           terraform -chdir=https-foundation state pull > "$RUNNER_TEMP/https-foundation-state.json"
           python ../scripts/dev_https_verify_foundation.py \
@@ -566,9 +566,9 @@ jobs:
             --certificate-map-file "$RUNNER_TEMP/https-certificate-map.json" \
             --map-entry-file "$RUNNER_TEMP/https-dynv6-certificate-map-entry.json" \
             --terraform-state-file "$RUNNER_TEMP/https-foundation-state.json" \
-            --project-id example-gcp-project \
+            --project-id your-gcp-project-id \
             --hostname "$HTTPS_HOSTNAME" \
-            --expected-ip 34.8.56.208 \
+            --expected-ip 203.0.113.10 \
             --summary-file "$GITHUB_STEP_SUMMARY"
 
       - name: Verify the exact IAP backend user grant
@@ -579,8 +579,8 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          gcloud compute backend-services describe "$IAP_BACKEND_SERVICE_NAME" --global --project=example-gcp-project --format=json > "$RUNNER_TEMP/https-backend.json"
-          gcloud iap web get-iam-policy --resource-type=backend-services --service="$IAP_BACKEND_SERVICE_NAME" --project=example-gcp-project --format=json > "$RUNNER_TEMP/https-iap-policy.json"
+          gcloud compute backend-services describe "$IAP_BACKEND_SERVICE_NAME" --global --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/https-backend.json"
+          gcloud iap web get-iam-policy --resource-type=backend-services --service="$IAP_BACKEND_SERVICE_NAME" --project=your-gcp-project-id --format=json > "$RUNNER_TEMP/https-iap-policy.json"
           jq -e '.id | tostring | test("^[0-9]+$")' "$RUNNER_TEMP/https-backend.json" >/dev/null
           python ../scripts/dev_https_guard.py verify-access-policy "$RUNNER_TEMP/https-iap-policy.json" --allowed-email "$IAP_ALLOWED_EMAIL"
           backend_id=$(jq -r '.id' "$RUNNER_TEMP/https-backend.json")

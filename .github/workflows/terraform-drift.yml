@@ -18,15 +18,15 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROJECT_ID: example-gcp-project
+  PROJECT_ID: your-gcp-project-id
   REGION: us-east1
-  STATE_SERVICE_ACCOUNT: helpdesk-terraform-dev@example-gcp-project.iam.gserviceaccount.com
+  STATE_SERVICE_ACCOUNT: helpdesk-terraform-dev@your-gcp-project-id.iam.gserviceaccount.com
   WIF_PROVIDER: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-infra-dev
 
 jobs:
   preflight:
     name: Confirm trusted scheduled/manual invocation
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-Infra'
+    if: github.repository == 'jasjohal200/helpdesk-cloud-infrastructure'
     runs-on: ubuntu-latest
     permissions:
       contents: read

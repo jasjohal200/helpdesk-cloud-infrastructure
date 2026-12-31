@@ -17,7 +17,7 @@ jobs:
   # A Plan uses OIDC and the existing GCS state but never runs terraform apply.
   dev-plan:
     name: Plan Platform Infrastructure (core)
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-Infra' && github.ref == 'refs/heads/dev' && inputs.target == 'core'
+    if: github.repository == 'jasjohal200/helpdesk-cloud-infrastructure' && github.ref == 'refs/heads/dev' && inputs.target == 'core'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -37,7 +37,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           REF: ${{ github.ref }}
         run: |
-          test "$REPOSITORY" = "earlier-contributor/HelpDeskCloud-Infra"
+          test "$REPOSITORY" = "jasjohal200/helpdesk-cloud-infrastructure"
           test "$REF" = "refs/heads/dev"
 
       - name: Summarize selected Terraform root
@@ -48,9 +48,9 @@ jobs:
       - name: Authenticate through the existing Dev OIDC provider
         uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-infra-dev
-          service_account: helpdesk-terraform-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-terraform-dev@your-gcp-project-id.iam.gserviceaccount.com
           create_credentials_file: true
 
       - name: Install Terraform
@@ -79,7 +79,7 @@ jobs:
 
   https-plan:
     name: Plan ${{ inputs.target == 'https-foundation' && 'HTTPS & Certificates (https-foundation)' || 'Identity & Access (https-access)' }}
-    if: github.repository == 'earlier-contributor/HelpDeskCloud-Infra' && github.ref == 'refs/heads/dev' && inputs.target != 'core'
+    if: github.repository == 'jasjohal200/helpdesk-cloud-infrastructure' && github.ref == 'refs/heads/dev' && inputs.target != 'core'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -99,7 +99,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           REF: ${{ github.ref }}
         run: |
-          test "$REPOSITORY" = "earlier-contributor/HelpDeskCloud-Infra"
+          test "$REPOSITORY" = "jasjohal200/helpdesk-cloud-infrastructure"
           test "$REF" = "refs/heads/dev"
 
       - name: Validate selected Terraform target
@@ -124,9 +124,9 @@ jobs:
       - name: Authenticate through the existing Dev OIDC provider
         uses: google-github-actions/auth@v3
         with:
-          project_id: example-gcp-project
+          project_id: your-gcp-project-id
           workload_identity_provider: projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/providers/github-infra-dev
-          service_account: helpdesk-terraform-dev@example-gcp-project.iam.gserviceaccount.com
+          service_account: helpdesk-terraform-dev@your-gcp-project-id.iam.gserviceaccount.com
           create_credentials_file: true
 
       - name: Install GKE access tools
@@ -139,7 +139,7 @@ jobs:
         if: inputs.target == 'https-foundation'
         run: |
           echo 'Certificate Manager and IAP must be enabled once by a project administrator before Apply.' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Run: `gcloud services enable certificatemanager.googleapis.com iap.googleapis.com --project=example-gcp-project`' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Run: `gcloud services enable certificatemanager.googleapis.com iap.googleapis.com --project=your-gcp-project-id`' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Prepare selected HTTPS target
         id: prepare-target
