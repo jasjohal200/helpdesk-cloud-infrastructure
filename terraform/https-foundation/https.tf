@@ -4,7 +4,7 @@
 # The original FreeDNS certificate resources are deprecated but remain state-managed and protected.
 # They share the certificate map with the active dynv6 entry; retire them only in a reviewed change.
 locals {
-  legacy_hostname = "helpdeskcloud.chickenkiller.com"
+  legacy_hostname = "helpdesk-old.example.com"
 }
 
 resource "google_compute_global_address" "https" {
@@ -82,7 +82,7 @@ resource "google_certificate_manager_certificate_map_entry" "https" {
   }
 }
 
-# Active hostname resources for helpdeskcloud.dynv6.net. Keep the legacy resources above intact.
+# Active hostname resources for helpdesk.example.com. Keep the legacy resources above intact.
 resource "google_certificate_manager_dns_authorization" "dynv6" {
   project     = var.project_id
   name        = "helpdesk-dev-https-dynv6-dns-auth"

@@ -28,7 +28,7 @@ output "dns_authorization_record" {
 }
 
 output "dynv6_dns_authorization_record" {
-  description = "New CNAME record to publish in dynv6 for helpdeskcloud.dynv6.net. This root never edits public DNS."
+  description = "New CNAME record to publish in dynv6 for helpdesk.example.com. This root never edits public DNS."
   value = {
     name = google_certificate_manager_dns_authorization.dynv6.dns_resource_record[0].name
     type = google_certificate_manager_dns_authorization.dynv6.dns_resource_record[0].type
