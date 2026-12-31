@@ -32,12 +32,12 @@ resource "google_iam_workload_identity_pool_provider" "dev_app_support_images" {
   }
 
   attribute_condition = <<-EOT
-    attribute.repository == "earlier-contributor/HelpDeskCloud-App" &&
-    attribute.repository_id == "1423008128" &&
-    attribute.repository_owner_id == "150286776" &&
+    attribute.repository == "jasjohal200/helpdesk-ticketing-api" &&
+    attribute.repository_id == "<GITHUB_REPO_ID>" &&
+    attribute.repository_owner_id == "<GITHUB_OWNER_ID>" &&
     attribute.ref == "refs/heads/dev" &&
     attribute.environment == "dev-supporting-images-publish" &&
-    attribute.workflow_ref == "earlier-contributor/HelpDeskCloud-App/.github/workflows/supporting-images-ci.yml@refs/heads/dev"
+    attribute.workflow_ref == "jasjohal200/helpdesk-ticketing-api/.github/workflows/supporting-images-ci.yml@refs/heads/dev"
   EOT
 
   oidc {
@@ -47,13 +47,13 @@ resource "google_iam_workload_identity_pool_provider" "dev_app_support_images" {
 
 # The subject was checked in the App repository's Actions > OIDC settings:
 # immutable claims are enabled and the displayed prefix is
-# repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128. The publishing job's
+# repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>. The publishing job's
 # protected Environment supplies the environment suffix used by this principal.
 resource "google_service_account_iam_member" "dev_app_support_images_wif" {
   count              = var.environment == "dev" ? 1 : 0
   service_account_id = google_service_account.dev_app_support_image_publisher[0].name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principal://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/subject/repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128:environment:dev-supporting-images-publish"
+  member             = "principal://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/subject/repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>:environment:dev-supporting-images-publish"
 }
 
 # Upload permission is granted only on the already managed Dev image repository.

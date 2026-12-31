@@ -32,12 +32,12 @@ resource "google_iam_workload_identity_pool_provider" "dev_app_migration" {
   }
 
   attribute_condition = <<-EOT
-    attribute.repository == "earlier-contributor/HelpDeskCloud-App" &&
-    attribute.repository_id == "1423008128" &&
-    attribute.repository_owner_id == "150286776" &&
+    attribute.repository == "jasjohal200/helpdesk-ticketing-api" &&
+    attribute.repository_id == "<GITHUB_REPO_ID>" &&
+    attribute.repository_owner_id == "<GITHUB_OWNER_ID>" &&
     attribute.ref == "refs/heads/dev" &&
     attribute.environment == "dev-db-migration" &&
-    attribute.workflow_ref == "earlier-contributor/HelpDeskCloud-App/.github/workflows/dev-db-migration.yml@refs/heads/dev"
+    attribute.workflow_ref == "jasjohal200/helpdesk-ticketing-api/.github/workflows/dev-db-migration.yml@refs/heads/dev"
   EOT
 
   oidc {
@@ -47,13 +47,13 @@ resource "google_iam_workload_identity_pool_provider" "dev_app_migration" {
 
 # The App repository's OIDC settings were verified with immutable subject
 # claims enabled. Environment jobs use
-# repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128:environment:<name>;
+# repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>:environment:<name>;
 # this exact binding substitutes the reviewed dev-db-migration Environment.
 resource "google_service_account_iam_member" "dev_app_migration_runner_wif" {
   count              = var.environment == "dev" ? 1 : 0
   service_account_id = google_service_account.dev_app_migration_runner[0].name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principal://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/subject/repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128:environment:dev-db-migration"
+  member             = "principal://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/subject/repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>:environment:dev-db-migration"
 }
 
 # The GKE DNS endpoint checks container.clusters.connect against its endpoint

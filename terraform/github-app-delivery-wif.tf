@@ -30,12 +30,12 @@ resource "google_iam_workload_identity_pool_provider" "dev_app_publish" {
   }
 
   attribute_condition = <<-EOT
-    attribute.repository == "earlier-contributor/HelpDeskCloud-App" &&
-    attribute.repository_id == "1423008128" &&
-    attribute.repository_owner_id == "150286776" &&
+    attribute.repository == "jasjohal200/helpdesk-ticketing-api" &&
+    attribute.repository_id == "<GITHUB_REPO_ID>" &&
+    attribute.repository_owner_id == "<GITHUB_OWNER_ID>" &&
     attribute.ref == "refs/heads/dev" &&
     attribute.environment == "dev-app-publish" &&
-    attribute.workflow_ref == "earlier-contributor/HelpDeskCloud-App/.github/workflows/app-dev-delivery.yml@refs/heads/dev"
+    attribute.workflow_ref == "jasjohal200/helpdesk-ticketing-api/.github/workflows/app-dev-delivery.yml@refs/heads/dev"
   EOT
 
   oidc {
@@ -47,7 +47,7 @@ resource "google_service_account_iam_member" "dev_app_publisher_wif" {
   count              = var.environment == "dev" ? 1 : 0
   service_account_id = google_service_account.dev_app_publisher[0].name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principal://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/subject/repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128:environment:dev-app-publish"
+  member             = "principal://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/subject/repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>:environment:dev-app-publish"
 }
 
 # Image upload is limited to the existing immutable Dev Docker repository.
@@ -89,12 +89,12 @@ resource "google_iam_workload_identity_pool_provider" "dev_app_deploy" {
   }
 
   attribute_condition = <<-EOT
-    attribute.repository == "earlier-contributor/HelpDeskCloud-App" &&
-    attribute.repository_id == "1423008128" &&
-    attribute.repository_owner_id == "150286776" &&
+    attribute.repository == "jasjohal200/helpdesk-ticketing-api" &&
+    attribute.repository_id == "<GITHUB_REPO_ID>" &&
+    attribute.repository_owner_id == "<GITHUB_OWNER_ID>" &&
     attribute.ref == "refs/heads/dev" &&
     attribute.environment == "dev-app-deploy" &&
-    attribute.workflow_ref == "earlier-contributor/HelpDeskCloud-App/.github/workflows/app-dev-delivery.yml@refs/heads/dev"
+    attribute.workflow_ref == "jasjohal200/helpdesk-ticketing-api/.github/workflows/app-dev-delivery.yml@refs/heads/dev"
   EOT
 
   oidc {
@@ -106,7 +106,7 @@ resource "google_service_account_iam_member" "dev_app_deployer_wif" {
   count              = var.environment == "dev" ? 1 : 0
   service_account_id = google_service_account.dev_app_deployer[0].name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principal://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/subject/repo:earlier-contributor@150286776/HelpDeskCloud-App@1423008128:environment:dev-app-deploy"
+  member             = "principal://iam.googleapis.com/projects/123456789012/locations/global/workloadIdentityPools/helpdesk-github/subject/repo:jasjohal200@<GITHUB_OWNER_ID>/helpdesk-ticketing-api@<GITHUB_REPO_ID>:environment:dev-app-deploy"
 }
 
 # The GKE DNS control-plane endpoint requires this unconditional project-level
